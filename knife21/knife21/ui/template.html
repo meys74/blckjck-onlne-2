@@ -1,0 +1,805 @@
+<title>Knife 21</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one felt table. Four rivals across the top, you at the bottom, the prompt sits right under your hand. */
+:root {
+  --felt: #0d3a33;
+  --felt-deep: #092b26;
+  --panel: #14483f;
+  --panel-hi: #1b5a4f;
+  --ink: #f3ede0;
+  --muted: #9dbbb1;
+  --brass: #dbb65c;
+  --blood: #d9483b;
+  --blood-deep: #8f2a22;
+  --card: #f7f2e6;
+  --card-ink: #1d1b18;
+  --good: #7bd389;
+  --font-display: "Alfa Slab One", Georgia, "Times New Roman", serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--felt-deep);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.app {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 12px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 6px 12px; }
+.top h1 { font-family: var(--font-display); font-weight: 400; font-size: 28px; letter-spacing: .02em; margin: 0; display: flex; align-items: center; gap: 10px; }
+.top h1 svg { width: 26px; height: 26px; color: var(--blood); flex: none; }
+.top .meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.top .meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.linkbtn { background: none; border: 1px solid var(--panel-hi); border-radius: 8px; padding: 6px 12px; color: var(--ink); }
+.linkbtn:hover { background: var(--panel); }
+.fast { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.seat { background: var(--felt); border: 1px solid var(--panel); border-radius: 14px; padding: 10px 12px 12px; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 8px; }
+.seat.is-dealer { border-color: var(--blood); background: linear-gradient(180deg, #3a1f1c 0%, var(--felt) 70%); }
+.seat.acting { box-shadow: 0 0 0 2px var(--brass); }
+.seat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-style { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.seat-money { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; gap: 8px; }
+.chips { font-family: var(--font-display); font-size: 20px; color: var(--brass); letter-spacing: .01em; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink); white-space: nowrap; }
+.badge.dealer { background: var(--blood); color: #fff; display: inline-flex; align-items: center; gap: 4px; letter-spacing: .06em; }
+.badge.dealer svg { width: 11px; height: 11px; }
+.badge.bad { background: var(--blood-deep); }
+.badge.good { background: #2e6b45; }
+.badge.gold { background: #6b5a24; color: #fff3c9; }
+.delta { font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; }
+.delta.up { color: var(--good); }
+.delta.down { color: #ff9f94; }
+
+.hand { display: flex; flex-wrap: wrap; gap: 4px; min-height: 50px; align-items: center; }
+.total { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.total b { color: var(--ink); font-size: 16px; }
+
+.card { width: 34px; height: 48px; border-radius: 6px; background: var(--card); color: var(--card-ink); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.35); flex: none; }
+.card b { font-size: 16px; font-weight: 700; }
+.card i { font-style: normal; font-size: 15px; }
+.card.red { color: #c13328; }
+.card em { position: absolute; bottom: 2px; font-style: normal; font-size: 6.5px; font-weight: 700; letter-spacing: .04em; }
+.card.golden_king { background: linear-gradient(160deg, #f6dd8a, #caa13c); box-shadow: 0 0 0 1.5px #8b6a1c; }
+.card.golden_queen, .card.golden_jack { background: linear-gradient(160deg, #f6dd8a, #caa13c); box-shadow: 0 0 0 1.5px #8b6a1c; }
+.card.green_king { background: linear-gradient(160deg, #d4f0c4, #7fbf62); box-shadow: 0 0 0 1.5px #3f7a2a; }
+.card.blue_queen { background: linear-gradient(160deg, #d8ecff, #8fb8ec); box-shadow: 0 0 0 1.5px #3a6aa8; }
+.card.purple_jack { background: linear-gradient(160deg, #eadcff, #b49be0); box-shadow: 0 0 0 1.5px #6a4aa8; }
+.card.hidden { background: repeating-linear-gradient(45deg, #3a2a5c 0 5px, #2a1f45 5px 10px); border: 2px solid var(--card); color: #fff; }
+.hand .sep { width: 10px; flex: none; align-self: stretch; border-left: 1px dashed rgba(255,255,255,.35); margin: 0 4px; }
+.card.bloody { box-shadow: 0 0 0 2px var(--blood); background: #fbe4df; }
+.card.picture_ace { background: linear-gradient(160deg, #e9f1ff, #b8caf0); box-shadow: 0 0 0 1.5px #4b6cb7; }
+.card.back { background: repeating-linear-gradient(45deg, var(--blood-deep) 0 5px, #6d1f19 5px 10px); border: 2px solid var(--card); }
+.card.lg { width: 52px; height: 74px; border-radius: 8px; }
+.card.lg b { font-size: 24px; }
+.card.lg i { font-size: 22px; }
+.card.lg em { font-size: 8.5px; bottom: 4px; }
+
+.banner { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--felt); border: 1px dashed var(--panel-hi); color: var(--ink); min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.banner svg { width: 18px; height: 18px; color: var(--brass); flex: none; }
+
+.me { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.me.is-dealer { border-color: var(--blood); }
+.me .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.me .name { font-weight: 700; font-size: 17px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.me .chips { font-size: 30px; }
+.sin-card { border: 1px solid var(--panel-hi); border-radius: 10px; padding: 9px 11px; background: var(--felt-deep); font-size: 13px; }
+.sin-card .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.sin-card .t span:last-child { font-weight: 600; font-size: 12px; }
+.sin-card .t .ready { color: var(--good); }
+.sin-card .t .wait { color: var(--muted); }
+.sin-card p { margin: 4px 0 0; color: var(--muted); }
+
+.prompt { margin-top: 14px; border-radius: 14px; background: var(--panel); border: 2px solid var(--brass); padding: 14px 16px 16px; }
+.prompt h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: .01em; }
+.prompt .text { margin: 0 0 12px; color: var(--ink); max-width: 62ch; }
+.prompt .note { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.choice { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--panel-hi); background: var(--felt); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.choice:hover:not(:disabled) { background: var(--felt-deep); border-color: var(--brass); }
+.choice .l { font-weight: 700; }
+.choice .s { font-size: 12.5px; color: var(--muted); }
+.choice.primary { background: var(--brass); color: #2a2208; border-color: var(--brass); }
+.choice.primary .s { color: #4b3f12; }
+.choice.primary:hover:not(:disabled) { background: #ebca74; }
+.choice.danger { border-color: var(--blood); }
+.choice:disabled { opacity: .45; cursor: not-allowed; }
+.slider { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--brass); }
+.slider output { font-family: var(--font-display); font-size: 26px; color: var(--brass); min-width: 3.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.presets button { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 999px; padding: 4px 14px; font-variant-numeric: tabular-nums; }
+
+.log { margin-top: 16px; color: var(--muted); font-size: 13px; }
+.log summary { cursor: pointer; padding: 6px 0; }
+.log ol { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; display: flex; flex-direction: column-reverse; border-top: 1px solid var(--panel); }
+.log li { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.log li.round { color: var(--brass); font-weight: 600; padding-top: 8px; }
+.log li.key { color: var(--ink); }
+
+.modal { position: fixed; inset: 0; background: rgba(5, 20, 17, .86); display: flex; align-items: flex-start; justify-content: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); overflow: auto; z-index: 20; }
+.modal[hidden] { display: none; }
+.sheet { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 16px; max-width: 640px; width: 100%; padding: 22px 22px 24px; }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; margin: 0 0 8px; }
+.sheet h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--brass); margin: 18px 0 6px; }
+.sheet p, .sheet li { color: var(--ink); margin: 0 0 6px; }
+.sheet ul { padding-left: 18px; margin: 0; }
+.sheet .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.rank { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.rank li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--felt-deep); font-variant-numeric: tabular-nums; }
+.rank li.me { outline: 2px solid var(--brass); }
+.rank .pos { font-family: var(--font-display); color: var(--brass); width: 2ch; }
+.rank .nm { flex: 1; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .me { grid-template-columns: minmax(0, 1fr); }
+  .top h1 { font-size: 24px; }
+  .prompt h2 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seat, .choice { transition: box-shadow .15s, background .15s, border-color .15s; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 14.6 8.9l1.5 1.5L4.5 22zM15.7 7.8l1.9-1.9a2.2 2.2 0 0 1 3.1 3.1l-1.9 1.9z" transform="rotate(0)"/><path d="m14 5 5 5-1.6 1.6-5-5z"/></svg>
+      Knife 21
+    </h1>
+    <div class="meta">
+      <span id="roundLabel">Round -</span>
+      <label class="fast"><input type="checkbox" id="fast"> Hızlı</label>
+      <button class="linkbtn" id="rulesBtn" type="button">Kurallar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="seats" id="seats" aria-label="Rakipler"></section>
+    <section class="banner" id="banner" aria-live="polite"></section>
+    <section class="me" id="me" aria-label="Senin elin"></section>
+    <section class="prompt" id="prompt" hidden></section>
+    <details class="log" id="logBox" open>
+      <summary>Olay günlüğü</summary>
+      <ol id="log"></ol>
+    </details>
+  </main>
+
+  <div class="modal" id="modal" hidden></div>
+</div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+(() => {
+'use strict';
+
+// ---------- texts ----------
+const SIN = {
+  lust:  { name: 'Şehvet',     desc: 'Seçtiğin rakibe rastgele bir kupa (♥) kart verirsin. Eline göre ona yarar ya da onu batırır.', needsTarget: true },
+  sloth: { name: 'Tembellik',  desc: 'Bu eli pas geçersin ve bahsin tamamen iade edilir (ceza yok). Öfke düellosuna karşı da kullanılabilir.', needsTarget: false, sub: 'Bu eli oynamadan pas geç; bahsin iade edilir.' },
+  wrath: { name: 'Öfke',       desc: 'Bir rakiple düelloya girersin: sadece birbirinize karşı oynarsınız, kazanan kaybedenin bahsini alır.', needsTarget: true },
+  envy:  { name: 'Kıskançlık', desc: 'Bir rakibin kartlarından rastgele birini kopyalarsın. Hangisinin geldiğini bilemezsin.', needsTarget: true },
+  greed: { name: 'Açgözlülük', desc: 'Bu el kazanırsan bahsinin %40\'ı kadar fazla alırsın, kaybedersen %25 fazla ödersin.', needsTarget: false, sub: 'Kazancın +%40, kaybın +%25 olur.' },
+  gluttony: { name: 'Oburluk', desc: 'Kendi sıranda 3 rastgele karttan birini seçip onu çekersin. O round double yapamazsın.', needsTarget: false, inPlay: true },
+  pride: { name: 'Kibir',      desc: 'Bahisten önce ilan edilir: bahsin maksimum olur, kartlarından biri sana kapalı kalır, double/split yok. Sadece blackjack ile 5 kat kazanırsın, başka her sonuçta bahsini kaybedersin. O round bıçak sana saplanamaz.', needsTarget: false, beforeBet: true },
+};
+const CHEAT = {
+  peek:   { name: 'Dikiz',      desc: 'Sıradaki kartı görürsün; seni batıracaksa yakarsın. Neredeyse fark edilmez.' },
+  artist: { name: 'Sanatsever', desc: 'Kapalı kartın yüzlü kart olur. Açık kartın 7 ve üstüyse çok güçlü, küçükse seni batırabilir.' },
+};
+const KIND_TAG = { golden_king: 'ALTIN', golden_queen: 'ALTIN', golden_jack: 'ALTIN', bloody: 'KANLI', picture_ace: 'RESİMLİ', green_king: 'ZEHİR', blue_queen: 'AĞLAYAN', purple_jack: 'SAVAŞÇI' };
+const ACT_TXT = { hit: 'kart çekti', stand: 'durdu', double: 'double yaptı', bust: 'battı', split: 'eli böldü (split)', jack: 'Altın vale ile komşu kartı değiştirdi', gluttony: 'Oburluk ile seçerek kart çekti' };
+const STYLE = { steady: 'dengeli', bold: 'cesur', vengeful: 'kinci' };
+const SUITS_RED = new Set(['♥', '♦']);
+const PHASE_RANK = { bets: 0, dealt: 1, open: 2, dealer: 3, payout: 4 };
+
+const KNIFE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.7 3.3c-3.7.6-8.8 3.6-12.2 7.9L5 14.7 3 20.9l6.2-2L12.8 15c4.3-3.4 7.3-8.5 7.9-11.7z"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- state ----------
+const ui = { game: null, gen: 0, phase: 'bets', pending: null, prompt: null, log: [], acting: null, started: false, over: false, banner: '' };
+const NAMES = [
+  { name: 'Sen', type: 'human' },
+  { name: 'Ada', type: 'steady' },
+  { name: 'Boran', type: 'bold' },
+  { name: 'Cem', type: 'vengeful' },
+  { name: 'Deniz', type: 'steady' },
+];
+
+function speed() { return $('fast').checked ? 0.25 : 1; }
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms * speed())); }
+const nm = (id) => ui.game.players[id].name;
+
+// ---------- prompts ----------
+function ask(spec) {
+  return new Promise((resolve, reject) => {
+    ui.pending = { reject };
+    ui.prompt = { spec, resolve };
+    renderPrompt();
+    renderSeats();
+    const el = $('prompt');
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+function answer(value) {
+  const p = ui.prompt;
+  if (!p) return;
+  ui.prompt = null;
+  ui.pending = null;
+  renderPrompt();
+  p.resolve(value);
+}
+function renderPrompt() {
+  const el = $('prompt');
+  const p = ui.prompt;
+  if (!p) { el.hidden = true; el.innerHTML = ''; return; }
+  const s = p.spec;
+  let h = `<h2>${esc(s.title)}</h2>`;
+  if (s.text) h += `<p class="text">${s.text}</p>`;
+  if (s.note) h += `<p class="note">${s.note}</p>`;
+  if (s.slider) {
+    const sl = s.slider;
+    h += `<div class="slider"><input id="betRange" type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.value}" aria-label="Bahis"><output id="betOut">${sl.value}</output></div>`;
+    h += `<div class="presets">${sl.presets.map((v) => `<button type="button" data-preset="${v}">${v}</button>`).join('')}</div>`;
+    h += `<div class="choices"><button type="button" class="choice primary" data-slider="1"><span class="l">Bahis yap</span></button></div>`;
+  } else {
+    h += '<div class="choices">' + s.choices.map((c, i) => `<button type="button" class="choice ${c.tone || ''}" data-i="${i}" ${c.disabled ? 'disabled' : ''}><span class="l">${esc(c.label)}</span>${c.sub ? `<span class="s">${esc(c.sub)}</span>` : ''}</button>`).join('') + '</div>';
+  }
+  el.innerHTML = h;
+  el.hidden = false;
+  const range = $('betRange');
+  if (range) range.addEventListener('input', () => { $('betOut').textContent = range.value; });
+}
+$('prompt').addEventListener('click', (e) => {
+  const p = ui.prompt;
+  if (!p) return;
+  const pre = e.target.closest('[data-preset]');
+  if (pre) { const r = $('betRange'); r.value = pre.dataset.preset; $('betOut').textContent = r.value; return; }
+  if (e.target.closest('[data-slider]')) { answer(Number($('betRange').value)); return; }
+  const b = e.target.closest('[data-i]');
+  if (b && !b.disabled) answer(p.spec.choices[Number(b.dataset.i)].value);
+});
+
+// ---------- cards & seats ----------
+function cardHtml(c, { down = false, lg = false } = {}) {
+  if (down) return `<span class="card back ${lg ? 'lg' : ''}" aria-label="kapalı kart"></span>`;
+  if (c.kind === 'hidden') return `<span class="card hidden ${lg ? 'lg' : ''}" aria-label="sana kapalı kart"><b>?</b></span>`;
+  const tag = KIND_TAG[c.kind] || '';
+  const cls = ['card', SUITS_RED.has(c.suit) ? 'red' : '', c.kind !== 'normal' ? c.kind : '', lg ? 'lg' : ''].join(' ');
+  return `<span class="${cls}"><b>${esc(c.rank)}</b><i>${c.suit}</i>${tag ? `<em>${tag}</em>` : ''}</span>`;
+}
+
+function cardsFor(p) {
+  const g = ui.game;
+  if (ui.phase === 'bets' || !p.hand) return [];
+  const rank = PHASE_RANK[ui.phase];
+  const isDealer = p.id === g.dealerId;
+  const out = [];
+  const lists = p.hand2 ? [p.hand.cards, p.hand2.cards] : [p.hand.cards];
+  lists.forEach((cards, hi) => {
+    if (hi) out.push({ sep: true });
+    cards.forEach((c, i) => {
+      let down = true;
+      if (p.id === 0) down = false;
+      else if (isDealer) down = i === 0 ? rank < PHASE_RANK.open : i === 1 ? rank < PHASE_RANK.dealer : false;
+      else down = rank < PHASE_RANK.open;
+      if (p.id === 0 && p.pride && hi === 0 && i === p.prideHide) return out.push({ c: { rank: '?', suit: '?', kind: 'hidden' }, down: false });
+      out.push({ c, down });
+    });
+  });
+  return out;
+}
+function handHtml(p, lg) {
+  return cardsFor(p).map((x) => x.sep ? '<span class="sep"></span>' : cardHtml(x.c, { down: x.down, lg })).join('');
+}
+
+function statusBadges(p) {
+  const g = ui.game;
+  const out = [];
+  if (p.id === g.dealerId) out.push(`<span class="badge dealer">${KNIFE_SVG}KRUPİYE</span>`);
+  const rank = PHASE_RANK[ui.phase];
+  if (p.id !== g.dealerId && ui.phase !== 'bets') {
+    if (p.status === 'forfeit') out.push('<span class="badge bad">Teslim</span>');
+    if (p.status === 'fold') out.push('<span class="badge bad">Pas</span>');
+    if (p.duelWith != null) out.push(`<span class="badge gold">Düello: ${esc(nm(p.duelWith))}</span>`);
+    const visible = p.id === 0 || rank >= PHASE_RANK.open;
+    if (visible && p.hand && p.status === 'bust') out.push('<span class="badge bad">Battı</span>');
+    if (visible && p.hand && p.status === 'stand') {
+      const ev = evaluate(p.hand);
+      if (ev.natural) out.push('<span class="badge gold">Blackjack</span>');
+      else if (ev.total === 21 && rank >= PHASE_RANK.open) out.push('<span class="badge good">21</span>');
+      else out.push('<span class="badge">Durdu</span>');
+    }
+    if (p.doubled) out.push('<span class="badge">Double</span>');
+    if (p.pride) out.push('<span class="badge gold">Kibir</span>');
+    if (p.hand2) out.push('<span class="badge">Split</span>');
+  }
+  return out.join('');
+}
+
+function totalText(p) {
+  const g = ui.game;
+  if (!p.hand || !p.hand.cards.length || ui.phase === 'bets') return '';
+  const rank = PHASE_RANK[ui.phase];
+  const isDealer = p.id === g.dealerId;
+  if (p.id !== 0) {
+    if (isDealer) {
+      if (rank < PHASE_RANK.dealer) return `<span class="total">Açık kart: <b>${rankVal(p.hand.cards[0])}</b></span>`;
+    } else if (rank < PHASE_RANK.open) return '';
+  }
+  const one = (h) => {
+    const ev = p.id === 0 && p.pride && h === p.hand ? g.ownerEval(p, h) : evaluate(h);
+    const adj = h.adj ? ` <span title="Joker etkisi">(Joker −${h.adj})</span>` : '';
+    const lim = h.limit === 22 ? ' <span title="Joker: batma sınırı 22">(sınır 22)</span>' : '';
+    const hid = p.id === 0 && p.pride && h === p.hand ? ' <span title="Kibir: bir kartın sana kapalı">(gizli kart hariç)</span>' : '';
+    return `<b>${ev.bust ? 'Battı ' : ''}${ev.total}</b>${ev.soft ? ' soft' : ''}${adj}${lim}${hid}`;
+  };
+  if (p.hand2) return `<span class="total">Eller: ${one(p.hand)} · ${one(p.hand2)}</span>`;
+  return `<span class="total">Toplam: ${one(p.hand)}</span>`;
+}
+function rankVal(c) { return c.rank === 'A' ? 11 : ['J', 'Q', 'K'].includes(c.rank) ? 10 : Number(c.rank); }
+
+function deltaHtml(p) {
+  if (ui.phase !== 'payout' || !p.lastDelta) return '';
+  return `<span class="delta ${p.lastDelta > 0 ? 'up' : 'down'}">${p.lastDelta > 0 ? '+' : '−'}${Math.abs(p.lastDelta)}</span>`;
+}
+
+function seatHtml(p) {
+  const g = ui.game;
+  const isDealer = p.id === g.dealerId;
+  const cards = handHtml(p, false);
+  const bet = isDealer || ui.phase === 'bets' ? '' : `Bahis <b>${p.bet}</b>`;
+  const type = NAMES[p.id].type;
+  return `<article class="seat ${isDealer ? 'is-dealer' : ''} ${ui.acting === p.id ? 'acting' : ''}" aria-label="${esc(p.name)}">
+    <div class="seat-head"><span class="seat-name">${esc(p.name)}</span><span class="seat-style">${STYLE[type] || ''}</span></div>
+    <div class="seat-money"><span class="chips">${p.chips}</span><span>${bet} ${deltaHtml(p)}</span></div>
+    <div class="badge-row">${statusBadges(p)}</div>
+    <div class="hand">${cards}</div>
+    ${totalText(p)}
+  </article>`;
+}
+
+function renderSeats() {
+  const g = ui.game;
+  if (!g) return;
+  $('seats').innerHTML = g.players.filter((p) => p.id !== 0).map(seatHtml).join('');
+  $('roundLabel').innerHTML = `Round <strong>${Math.max(1, g.round)}/${g.cfg.rounds}</strong>`;
+  $('banner').innerHTML = `${KNIFE_SVG}<span>${ui.banner}</span>`;
+  renderMe();
+}
+
+function renderMe() {
+  const g = ui.game;
+  const p = g.players[0];
+  const isDealer = g.dealerId === 0;
+  const cards = handHtml(p, true);
+  const ready = Number.isFinite(p.sinReadyRound) && g.round >= p.sinReadyRound;
+  const spentTxt = !p.sin ? `${g.cfg.sinChoiceRound}. roundda seçilecek` : 'kullanıldı';
+  const sin = p.sin ? SIN[p.sin] : null;
+  let sinBox = '';
+  if (isDealer) sinBox = '<div class="sin-card"><div class="t"><span>Krupiye günah kullanamaz</span></div><p>Tek silahın hile. Bir kez yakalanırsan çip ödersin.</p></div>';
+  else if (!p.sin) sinBox = `<div class="sin-card"><div class="t"><span>Günah yok</span><span class="wait">${g.cfg.sinChoiceRound}. roundda seçilecek</span></div><p>İlk iki round saf blackjack.</p></div>`;
+  else if (sin) sinBox = `<div class="sin-card"><div class="t"><span>${sin.name}</span><span class="${ready ? 'ready' : 'wait'}">${ready ? 'hazır' : spentTxt}</span></div><p>${sin.desc}</p></div>`;
+  $('me').className = `me ${isDealer ? 'is-dealer' : ''}`;
+  $('me').innerHTML = `<div class="col">
+      <div class="name">${esc(p.name)} ${isDealer ? `<span class="badge dealer">${KNIFE_SVG}KRUPİYE</span>` : ''}${statusBadges(p).replace(/<span class="badge dealer">.*?<\/span>/, '')}</div>
+      <div class="hand">${cards}</div>
+      ${totalText(p)}
+    </div>
+    <div class="col">
+      <div class="seat-money"><span class="chips">${p.chips}</span><span>${!isDealer && ui.phase !== 'bets' ? `Bahis <b>${p.bet}</b>` : ''} ${deltaHtml(p)}</span></div>
+      ${sinBox}
+    </div>`;
+}
+
+// ---------- log ----------
+function log(text, cls = '') {
+  ui.log.push({ text, cls });
+  if (ui.log.length > 120) ui.log.shift();
+  $('log').innerHTML = ui.log.map((l) => `<li class="${l.cls}">${esc(l.text)}</li>`).join('');
+}
+
+// ---------- the human player ----------
+const human = {
+  async chooseSin(options) {
+    return ask({
+      title: 'Günahını seç',
+      text: 'İki günahtan birini seç. Tek kullanımlıktır: bir kez kullanırsın. 13. roundda herkese rastgele yeni bir günah verilir (kullanılmamış olanın yerine geçer).',
+      choices: options.map((o) => ({ value: o, label: SIN[o].name, sub: SIN[o].desc })),
+    });
+  },
+  async pride(v) {
+    return ask({
+      title: 'Kibir: ilan edecek misin?',
+      text: 'Bahsin maksimum olur, kartlarından biri sana kapalı kalır, double/split yok. Sadece blackjack ile 5 kat kazanırsın; başka her sonuçta bahsini kaybedersin. O round bıçak sana saplanamaz.',
+      choices: [{ value: true, label: 'Kibri ilan et', tone: 'danger' }, { value: false, label: 'Normal oyna' }],
+    });
+  },
+  async pickCard(v) {
+    return ask({
+      title: 'Oburluk: kartını seç',
+      text: `Elin: <b>${esc(v.me.cards.map((c) => c.rank + c.suit).join(' '))}</b> (toplam ${v.me.ev.total}). Seçtiğin kart sıradaki kartın olur.`,
+      choices: v.candidates.map((c, i) => ({ value: i, label: c.rank + c.suit + (KIND_TAG[c.kind] ? ' · ' + KIND_TAG[c.kind].toLowerCase() : '') })),
+    });
+  },
+  async bet(v) {
+    const lo = Math.min(v.cfg.minBet, v.me.chips);
+    const hi = Math.min(v.cfg.maxBet, v.me.chips);
+    const mid = Math.max(lo, Math.min(hi, 100));
+    const presets = [...new Set([lo, mid, Math.round((lo + hi) / 2 / 5) * 5, hi])];
+    return ask({
+      title: 'Bahsini koy',
+      text: `Çipin: <b>${v.me.chips}</b>. Bahis ${lo}–${hi} arasında.`,
+      slider: { min: lo, max: hi, step: hi - lo >= 25 ? 5 : 1, value: mid, presets },
+    });
+  },
+  async bloody(v) {
+    const canRaise = v.me.freeBet || v.me.chips >= v.me.bet * 2;
+    return ask({
+      title: 'Kanlı kart!',
+      text: `Elinde bir Kanlı kart var. Bahsi en az ikiye katlamalısın (${v.me.bet} → ${v.me.bet * 2}) ya da teslim olup bu eli oynamadan bahsini kaybedersin. Kanlı kartla aynı değerde kart çekme şansın %10 artar.`,
+      choices: [
+        { value: 'raise', label: `Bahsi ikiye katla`, sub: canRaise ? `Yeni bahis: ${v.me.bet * 2}` : 'Yeterli çipin yok', disabled: !canRaise },
+        { value: 'forfeit', label: 'Teslim ol', sub: `${v.me.bet} çip kaybedersin`, tone: 'danger' },
+      ],
+    });
+  },
+  async joker(v) {
+    return ask({
+      title: 'Joker çektin',
+      text: 'Joker zorunlu kullanılır ve yerine normal bir kart gelir. Nasıl kullanacaksın?',
+      choices: [
+        { value: 'self', label: 'Kendine', sub: 'Bu round batma sınırın 22 olur.' },
+        { value: 'table', label: 'Masaya', sub: 'Krupiye dahil senden başka herkesin elinden 1–5 puan (herkes için ayrı zar) düşer.' },
+      ],
+    });
+  },
+  async hidden(v) {
+    const sin = SIN[v.me.sin];
+    const hand = v.me.cards.map((c) => c.rank + c.suit).join(' ');
+    if (sin.inPlay || sin.beforeBet) return null;
+    const base = { title: `Gizli aşama: ${sin.name}`, text: `Elin: <b>${esc(hand)}</b> (toplam ${v.me.ev.total}). ${sin.desc}` };
+    const targets = v.players.filter((q) => !q.isDealer && q.id !== 0 && q.status === 'playing' && !q.untouchable);
+    if (!sin.needsTarget) {
+      const r = await ask({ ...base, choices: [{ value: true, label: 'Kullan', sub: sin.sub, tone: sin.tone }, { value: false, label: 'Kullanma' }] });
+      return r ? { use: true } : null;
+    }
+    if (!targets.length) return null;
+    const r = await ask({ ...base, choices: [{ value: true, label: 'Kullan' }, { value: false, label: 'Kullanma' }] });
+    if (!r) return null;
+    const t = await ask({
+      title: `${sin.name}: hedefini seç`,
+      text: 'Hedefin kartlarını henüz göremiyorsun.',
+      choices: targets.map((q) => ({ value: q.id, label: nm(q.id), sub: `${q.chips} çip · bahis ${q.bet}` })),
+    });
+    return { use: true, target: t };
+  },
+  async slothCounter(v) {
+    return ask({
+      title: 'Düello teklifi',
+      text: `${esc(nm(v.threatBy))} sana Öfke ile düello açtı. Tembellik ile reddedebilirsin: eli pas geçersin, bahsin iade edilir.`,
+      choices: [{ value: true, label: 'Tembellik ile reddet' }, { value: false, label: 'Düelloyu kabul et', sub: 'Sadece birbirinize karşı oynarsınız.' }],
+    });
+  },
+  async act(v) {
+    ui.acting = 0;
+    renderSeats();
+    const e = v.me.ev;
+    const r = await ask({
+      title: 'Sıra sende',
+      text: `${v.me.split ? 'Bölünmüş el. ' : ''}Toplamın <b>${e.total}</b>${e.soft ? ' (soft)' : ''}${v.me.ev.limit === 22 ? ' · sınırın 22' : ''}. Krupiyenin açık kartı: <b>${v.dealerUpValue}</b>.`,
+      choices: [
+        { value: 'hit', label: 'Kart çek' },
+        { value: 'stand', label: 'Dur' },
+        { value: 'double', label: 'Double', sub: 'Bahsi ikiye katla, tek kart çek.', disabled: !v.canDouble },
+        ...(v.canSplit ? [{ value: 'split', label: 'Split', sub: 'Eli ikiye böl, ikinci el için ayrı bahis koy (çiftte ya da Altın kız ile).' }] : []),
+        ...(v.canJack ? [{ value: 'jack', label: 'Altın vale: komşu kartı değiştir', sub: 'Yanındaki kart rastgele biriyle değişir. Bir kez.' }] : []),
+        ...(v.canGluttony ? [{ value: 'gluttony', label: 'Oburluk: 3 karttan seç', sub: 'Bu round double yapamazsın.' }] : []),
+      ],
+    });
+    ui.acting = null;
+    return r;
+  },
+  async cheat(v) {
+    const e = v.me.ev;
+    const hand = v.me.cards.map((c) => c.rank + c.suit).join(' ');
+    return ask({
+      title: 'Krupiye: hile yapacak mısın?',
+      text: `Elin: <b>${esc(hand)}</b> (toplam ${e.total}). Round başına tek hile; kullandığın hile, diğerini kullanana kadar kilitli. Yakalanırsan ${v.cfg.cheat.catchPenalty} çip ödersin.`,
+      note: 'Oyunculardan bazıları ipucu görür, hile hiç yapılmasa bile sahte ipucu alabilirler.',
+      choices: [
+        { value: false, label: 'Hile yapma' },
+        ...Object.keys(CHEAT).filter((k) => !v.available || v.available.includes(k)).map((k) => ({ value: k, label: CHEAT[k].name, sub: CHEAT[k].desc, tone: 'danger' })),
+      ],
+    });
+  },
+  async accuse(v) {
+    return ask({
+      title: 'Krupiyeyi suçlayacak mısın?',
+      text: v.hint
+        ? 'Krupiyenin elinde bir şeyler döndüğünü fark ettin (özel ipucu). Yanlış alarm da olabilir.'
+        : 'Özel bir ipucu görmedin. Yine de şüpheleniyorsan suçlayabilirsin.',
+      note: `Doğru suçlama: +${v.cfg.cheat.catchPenalty} çip. Yanlış suçlama: −${v.cfg.cheat.wrongAccusePenalty} çip.`,
+      choices: [{ value: false, label: 'Geç' }, { value: true, label: 'Suçla', tone: 'danger' }],
+    });
+  },
+  async stab(v, ids) {
+    const titles = {
+      player21: ['21 yaptın: bıçak senin', 'Bıçağı bir rakibin önüne saplamak zorundasın. O kişi yeni krupiye olur.'],
+      dealer21: ['Krupiye olarak 21 yaptın', 'Koltuktan kurtulmak için bıçağı bir oyuncuya sapla. O yeni krupiye olur.'],
+      corrupt: ['Yozlaştın', 'Üst üste yakalanmadan hile yaptın. Koltuktan kurtulmak için bıçağı bir oyuncuya sapla.'],
+    }[v.kind];
+    return ask({
+      title: titles[0],
+      text: titles[1],
+      choices: ids.map((id) => {
+        const q = v.players.find((x) => x.id === id);
+        return { value: id, label: nm(id), sub: `${q.chips} çip`, tone: 'danger' };
+      }),
+    });
+  },
+};
+
+// ---------- event handling ----------
+const DELAY = { sin_reroll: 250, pride: 700, greed: 700, green_lost: 700, blue_lost: 700, purple_block: 700, split_second: 600, bets: 350, dealt: 700, open: 800, action: 750, dealer_reveal: 900, dealer_draw: 800, payout: 300, stab: 900, joker: 800, bloody: 600, duel: 700, lust: 800, envy: 800, sloth: 700, sloth_counter: 800, accuse_ok: 900, accuse_wrong: 900, duel_result: 800, first_dealer: 400, round_start: 300 };
+
+async function onEvent(e, g) {
+  const myGen = ui.gen;
+  const bet = g.cfg.cheat;
+  switch (e.type) {
+    case 'first_dealer':
+      log(`İlk krupiye: ${nm(e.dealer)} (en düşük kartı çekti)`, 'key');
+      ui.banner = `İlk krupiye ${esc(nm(e.dealer))}. Krupiyelik bir ceza: bıçağı yiyen koltuğa oturur.`;
+      break;
+    case 'round_start':
+      ui.phase = 'bets';
+      ui.acting = null;
+      for (const p of g.players) p.lastDelta = 0;
+      log(`Round ${g.round}/${g.cfg.rounds} · Krupiye: ${nm(e.dealer)}`, 'round');
+      ui.banner = `Round ${g.round}. Krupiye <b>${esc(nm(e.dealer))}</b>. Bahisler alınıyor.`;
+      break;
+    case 'bets':
+      ui.phase = 'dealt';
+      ui.banner = 'Kartlar dağıtıldı. Gizli aşama: herkes kartları görmeden karar veriyor.';
+      break;
+    case 'dealt':
+      ui.banner = 'Gizli aşama: Joker, Kanlı kart ve gizli günahlar kartlar açılmadan kullanılır.';
+      break;
+    case 'joker':
+      log(`${nm(e.by)}: Joker (${e.mode === 'self' ? 'kendine, batma sınırı 22' : 'masaya, herkesin elinden puan düştü'})`, 'key');
+      break;
+    case 'bloody':
+      log(`${nm(e.by)}: Kanlı kart, ${e.choice === 'raise' ? 'bahsi ikiye katladı' : 'teslim oldu'}`, 'key');
+      break;
+    case 'sin_reroll':
+      log(`13. round: ${nm(e.id)} yeni günahını aldı${e.id === 0 ? ': ' + SIN[e.sin].name : ''}`, 'key');
+      if (e.id === 0) ui.banner = `Yeni günahın: <b>${SIN[e.sin].name}</b>. Tek kullanımlık.`;
+      break;
+    case 'pride':
+      log(`Kibir: ${nm(e.by)} maksimum bahisle ilan etti (bıçak sana saplanamaz)`, 'key');
+      break;
+    case 'greed':
+      log(`Açgözlülük: ${nm(e.by)} bu eli açgözlü oynuyor`, 'key');
+      break;
+    case 'green_lost':
+      log(`Yeşil papaz: ${nm(e.id)} kart çekince kartı yok oldu`, 'key');
+      break;
+    case 'blue_lost':
+      log(`Mavi kız: ${nm(e.id)} elinde başka 10'luk kart gelince kayboldu`, 'key');
+      break;
+    case 'purple_block':
+      log(`Mor vale: ${nm(e.id)} elinde gelen 10'luk kart yok edildi`, 'key');
+      break;
+    case 'split_second':
+      log(`${nm(e.id)} ikinci elini oynuyor`);
+      break;
+    case 'duel':
+      log(`Öfke: ${nm(e.a)} ile ${nm(e.b)} düelloya girdi`, 'key');
+      break;
+    case 'sloth_counter':
+      log(`Tembellik: ${nm(e.by)}, ${nm(e.against)} adlı oyuncunun düellosunu reddetti (eli pas)`, 'key');
+      break;
+    case 'sloth':
+      log(`Tembellik: ${nm(e.by)} eli pas geçti`, 'key');
+      break;
+    case 'lust':
+      log(`Şehvet: ${nm(e.by)} → ${nm(e.target)} (rastgele ♥ kart)`, 'key');
+      break;
+    case 'envy':
+      log(`Kıskançlık: ${nm(e.by)} → ${nm(e.target)} (kart kopyaladı)`, 'key');
+      break;
+    case 'open':
+      ui.phase = 'open';
+      ui.banner = 'Kartlar açıldı. Krupiyenin solundan başlayarak oynanıyor.';
+      log('Kartlar açıldı');
+      break;
+    case 'action':
+      log(`${nm(e.id)}: ${ACT_TXT[e.act]}`);
+      ui.banner = `${esc(nm(e.id))}: ${ACT_TXT[e.act]}.`;
+      break;
+    case 'dealer_reveal':
+      ui.phase = 'dealer';
+      ui.acting = null;
+      ui.banner = `Krupiye ${esc(nm(e.dealer))} kapalı kartını açıyor.`;
+      log('Krupiye kartlarını açtı');
+      break;
+    case 'dealer_draw':
+      ui.banner = 'Krupiye kart çekti.';
+      break;
+    case 'accuse_ok':
+      log(`${nm(e.by)} krupiyeyi yakaladı: +${bet.catchPenalty}, krupiye −${bet.catchPenalty}`, 'key');
+      ui.banner = `${esc(nm(e.by))} krupiyeyi hile yaparken yakaladı!`;
+      break;
+    case 'accuse_wrong':
+      log(`${nm(e.by)} haksız suçladı: −${bet.wrongAccusePenalty}`, 'key');
+      ui.banner = `${esc(nm(e.by))} krupiyeyi suçladı ama krupiye temizdi.`;
+      break;
+    case 'duel_result':
+      log(`Düello: ${nm(e.winner)} kazandı, ${nm(e.loser)}'in bahsini aldı (+${e.amount})`, 'key');
+      break;
+    case 'payout': {
+      ui.phase = 'payout';
+      const parts = g.players.filter((p) => p.id !== g.dealerId).map((p) => `${p.name} ${p.lastDelta > 0 ? '+' : p.lastDelta < 0 ? '−' : ''}${Math.abs(p.lastDelta)}`);
+      log('Sonuç: ' + parts.join(' · '));
+      ui.banner = 'Ödemeler yapıldı.';
+      break;
+    }
+    case 'stab': {
+      const why = { player21: '21 yaptı', dealer21: 'krupiye olarak 21 yaptı', corrupt: 'yozlaşıp kaçtı' }[e.kind];
+      log(`BIÇAK: ${nm(e.from)} (${why}) → ${nm(e.to)} yeni krupiye`, 'key');
+      ui.banner = `<b>${esc(nm(e.from))}</b> bıçağı <b>${esc(nm(e.to))}</b> önüne sapladı. Yeni krupiye: ${esc(nm(e.to))}.`;
+      break;
+    }
+    case 'round_end':
+      renderSeats();
+      await roundEnd(g);
+      break;
+    case 'game_end':
+      ui.over = true;
+      break;
+  }
+  renderSeats();
+  if (ui.gen !== myGen) throw new Error('aborted');
+  const d = DELAY[e.type];
+  if (d && e.type !== 'round_end') await sleep(d);
+}
+
+async function roundEnd(g) {
+  const me = g.players[0];
+  const last = g.round >= g.cfg.rounds;
+  const mine = me.lastDelta;
+  const stab = [...ui.log].reverse().find((l) => l.text.startsWith('BIÇAK'));
+  const text = `Bu round: <b>${mine > 0 ? '+' : mine < 0 ? '−' : ''}${Math.abs(mine)}</b> çip. Çipin: <b>${me.chips}</b>.` + (stab && !last ? `<br>${esc(stab.text.replace('BIÇAK: ', ''))}` : '') + (g.dealerId === 0 ? '<br>Krupiyesin: bıçaktan kurtulmak için 21 yapman ya da hile yapıp yakalanmaman gerek.' : '');
+  await ask({
+    title: last ? 'Son round bitti' : `Round ${g.round} bitti`,
+    text,
+    choices: [{ value: 1, label: last ? 'Sonuçları gör' : 'Sonraki round', tone: 'primary' }],
+  });
+}
+
+// ---------- game lifecycle ----------
+function newGame(config = {}) {
+  if (ui.pending) { try { ui.pending.reject(new Error('aborted')); } catch (_) {} }
+  ui.gen += 1;
+  const gen = ui.gen;
+  ui.prompt = null; ui.pending = null; ui.log = []; ui.over = false; ui.phase = 'bets'; ui.acting = null;
+  $('log').innerHTML = '';
+  $('modal').hidden = true;
+  renderPrompt();
+  const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  const players = NAMES.map((n) => ({ name: n.name, bot: n.type === 'human' ? human : makeBot(n.type) }));
+  const game = new Game({ players, seed, onEvent, config });
+  ui.game = game;
+  ui.started = true;
+  renderSeats();
+  game.play().then((res) => {
+    if (ui.gen !== gen) return;
+    showResults(res);
+  }).catch((err) => {
+    if (String(err && err.message) !== 'aborted') { console.error(err); log('Hata: ' + err.message, 'key'); }
+  });
+}
+
+function showResults(res) {
+  const rank = res.ranking;
+  const myPos = rank.findIndex((r) => r.id === 0) + 1;
+  const best = rank[0].chips;
+  const headline = myPos === 1 ? 'Kazandın' : `${myPos}. oldun`;
+  $('modal').innerHTML = `<div class="sheet" role="dialog" aria-label="Sonuçlar">
+    <h2>${headline}</h2>
+    <p>15 round bitti. En çok çipi olan kazanır.</p>
+    <ol class="rank">${rank.map((r, i) => `<li class="${r.id === 0 ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.name)}</span><span>${r.chips} çip${r.chips === best ? '' : ` (−${best - r.chips})`}</span></li>`).join('')}</ol>
+    <div class="actions"><button class="choice primary" id="again" type="button"><span class="l">Tekrar oyna</span></button><button class="linkbtn" id="closeRes" type="button">Masaya dön</button></div>
+  </div>`;
+  $('modal').hidden = false;
+  $('again').addEventListener('click', () => newGame());
+  $('closeRes').addEventListener('click', () => { $('modal').hidden = true; });
+}
+
+function showRules() {
+  const m = $('modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Kurallar">
+    <h2>Nasıl oynanır</h2>
+    <p>Beş kişilik blackjack: sen ve dört bot. 15 round sonunda en çok çipi olan kazanır. Herkes 1000 çip ile başlar, bahis 50–250. Çipin biterse her el bedava minimum bahis oynarsın; elenmezsin.</p>
+    <h3>Round akışı</h3>
+    <ul>
+      <li>Bahis, sonra kartlar kapalı dağıtılır. Sadece kendi kartını görürsün.</li>
+      <li><b>Gizli aşama:</b> Joker, Kanlı kart ve günahlar burada, kartlar açılmadan kullanılır.</li>
+      <li>Kartlar açılır, herkes herkesin elini görür. Krupiyenin solundan başlayarak kart çek / dur / double.</li>
+      <li>Krupiye hile yapabilir, oyuncular suçlayabilir. Sonra krupiye 17'ye kadar çeker (soft 17'de de çeker).</li>
+      <li>Ödeme: kazanırsan bahsin kadar, blackjack 3:2, beraberlikte bahis geri.</li>
+    </ul>
+    <h3>Bıçak ve krupiye koltuğu</h3>
+    <ul>
+      <li>Tam 21 yapan oyuncu bıçağı bir rakibin önüne <b>saplamak zorundadır</b>. O kişi yeni krupiye olur. Birden fazla 21 varsa en yüksek bahisli saplar.</li>
+      <li>Krupiyelik bir ceza: günah kullanamaz, özel kart çekemez, kârın sadece %30'unu alır, zararın %70'ini öder.</li>
+      <li>Krupiye 21 yaparsa ya da iki round üst üste yakalanmadan hile yaparsa (yozlaşırsa) bıçağı bir oyuncuya saplayıp koltuktan kurtulur.</li>
+    </ul>
+    <h3>Hile ve suçlama</h3>
+    <ul>
+      <li>Krupiye round başına bir hile yapabilir: <b>Dikiz</b> ya da <b>Sanatsever</b>. Bir hileyi kullanınca diğeri açılana kadar o kilitli kalır (koltuk el değiştirince kilit sıfırlanır).</li>
+      <li>Hile yapılınca rastgele bir oyuncuya özel ipucu gider. Hile yapılmasa da bazen sahte ipucu gelir.</li>
+      <li>Doğru suçlama +40, yanlış suçlama −40 çip.</li>
+    </ul>
+    <h3>Günahlar (tek kullanımlık)</h3>
+    <ul>${Object.values(SIN).map((s) => `<li><b>${s.name}:</b> ${s.desc}</li>`).join('')}</ul>
+    <p style="margin-top:8px">Günahlar 3. roundda başlar: iki rastgele günahtan birini seçersin ve bir kez kullanırsın. 13. roundda herkese yeni bir rastgele günah verilir, kullanılmamış olan boşa gider. Krupiyeyken günah kullanılamaz ama kaybolmaz. Tembellik bahsini tamamen iade eder. Kibir bahisten önce, Oburluk kendi sırandayken, diğerleri gizli aşamada kullanılır.</p>
+    <h3>Özel kartlar (nadir)</h3>
+    <ul>
+      <li><b>Kanlı kart:</b> bahsi en az iki katına çıkar ya da teslim ol.</li>
+      <li><b>Joker:</b> ilk dağıtımda gelir, zorunlu kullanılır. Kendine: batma sınırı 22. Masaya: diğer herkesin (krupiye dahil) elinden 1–5 puan düşer.</li>
+      <li><b>Resimli As:</b> 1, 10 ya da 11 sayılır.</li>
+      <li><b>Altın papaz:</b> double ile kazanırsan kazancın iki katı.</li>
+      <li><b>Altın kız:</b> çift olmasa da split yapabilirsin.</li>
+      <li><b>Altın vale:</b> ilk iki kartta, yanındaki kartı bir kez rastgele biriyle değiştirirsin.</li>
+      <li><b>Yeşil (zehirli) papaz:</b> kart çekersen (çekme ya da Oburluk) kaybolur.</li>
+      <li><b>Mavi (ağlayan) kız:</b> eline başka bir 10'luk kart gelirse kaybolur.</li>
+      <li><b>Mor (savaşçı) vale:</b> eline gelen 10'luk kartı yok eder.</li>
+      <li>Renkli kartların etkisi ilk dağıtımdan sonra çekilen kartlarda işler.</li>
+      <li><b>Split:</b> çift (ya da Altın kız) ile eli ikiye bölersin, ikinci eline eşit bahis konur. Split elde blackjack sayılmaz; split sonrası double ve tekrar split yok.</li>
+    </ul>
+    <div class="actions"><button class="choice primary" id="closeRules" type="button"><span class="l">Tamam</span></button></div>
+  </div>`;
+  m.hidden = false;
+  $('closeRules').addEventListener('click', () => { m.hidden = true; if (!ui.started) showIntro(); });
+}
+
+function showIntro() {
+  const m = $('modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Başla">
+    <h2>Knife 21</h2>
+    <p>21 yapan bıçağı bir rakibin önüne saplar, o kişi krupiye olur. Krupiyelik herkesin kaçındığı koltuk. Sen ve dört bot, 15 round.</p>
+    <div class="actions"><button class="choice primary" id="go" type="button"><span class="l">Oyuna başla</span></button><button class="linkbtn" id="introRules" type="button">Kurallar</button></div>
+  </div>`;
+  m.hidden = false;
+  $('go').addEventListener('click', () => newGame());
+  $('introRules').addEventListener('click', showRules);
+}
+
+$('rulesBtn').addEventListener('click', showRules);
+ui.banner = 'Hazır olduğunda oyuna başla.';
+$('banner').innerHTML = `${KNIFE_SVG}<span>${ui.banner}</span>`;
+showIntro();
+window.__knife = { ui, newGame };
+})();
+</script>

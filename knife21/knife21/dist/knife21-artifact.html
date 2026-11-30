@@ -1,0 +1,2011 @@
+<title>Knife 21</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one felt table. Four rivals across the top, you at the bottom, the prompt sits right under your hand. */
+:root {
+  --felt: #0d3a33;
+  --felt-deep: #092b26;
+  --panel: #14483f;
+  --panel-hi: #1b5a4f;
+  --ink: #f3ede0;
+  --muted: #9dbbb1;
+  --brass: #dbb65c;
+  --blood: #d9483b;
+  --blood-deep: #8f2a22;
+  --card: #f7f2e6;
+  --card-ink: #1d1b18;
+  --good: #7bd389;
+  --font-display: "Alfa Slab One", Georgia, "Times New Roman", serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--felt-deep);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.app {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 12px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 6px 12px; }
+.top h1 { font-family: var(--font-display); font-weight: 400; font-size: 28px; letter-spacing: .02em; margin: 0; display: flex; align-items: center; gap: 10px; }
+.top h1 svg { width: 26px; height: 26px; color: var(--blood); flex: none; }
+.top .meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.top .meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.linkbtn { background: none; border: 1px solid var(--panel-hi); border-radius: 8px; padding: 6px 12px; color: var(--ink); }
+.linkbtn:hover { background: var(--panel); }
+.fast { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.seat { background: var(--felt); border: 1px solid var(--panel); border-radius: 14px; padding: 10px 12px 12px; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 8px; }
+.seat.is-dealer { border-color: var(--blood); background: linear-gradient(180deg, #3a1f1c 0%, var(--felt) 70%); }
+.seat.acting { box-shadow: 0 0 0 2px var(--brass); }
+.seat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-style { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.seat-money { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; gap: 8px; }
+.chips { font-family: var(--font-display); font-size: 20px; color: var(--brass); letter-spacing: .01em; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink); white-space: nowrap; }
+.badge.dealer { background: var(--blood); color: #fff; display: inline-flex; align-items: center; gap: 4px; letter-spacing: .06em; }
+.badge.dealer svg { width: 11px; height: 11px; }
+.badge.bad { background: var(--blood-deep); }
+.badge.good { background: #2e6b45; }
+.badge.gold { background: #6b5a24; color: #fff3c9; }
+.delta { font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; }
+.delta.up { color: var(--good); }
+.delta.down { color: #ff9f94; }
+
+.hand { display: flex; flex-wrap: wrap; gap: 4px; min-height: 50px; align-items: center; }
+.total { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.total b { color: var(--ink); font-size: 16px; }
+
+.card { width: 34px; height: 48px; border-radius: 6px; background: var(--card); color: var(--card-ink); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.35); flex: none; }
+.card b { font-size: 16px; font-weight: 700; }
+.card i { font-style: normal; font-size: 15px; }
+.card.red { color: #c13328; }
+.card em { position: absolute; bottom: 2px; font-style: normal; font-size: 6.5px; font-weight: 700; letter-spacing: .04em; }
+.card.golden_king { background: linear-gradient(160deg, #f6dd8a, #caa13c); box-shadow: 0 0 0 1.5px #8b6a1c; }
+.card.golden_queen, .card.golden_jack { background: linear-gradient(160deg, #f6dd8a, #caa13c); box-shadow: 0 0 0 1.5px #8b6a1c; }
+.card.green_king { background: linear-gradient(160deg, #d4f0c4, #7fbf62); box-shadow: 0 0 0 1.5px #3f7a2a; }
+.card.blue_queen { background: linear-gradient(160deg, #d8ecff, #8fb8ec); box-shadow: 0 0 0 1.5px #3a6aa8; }
+.card.purple_jack { background: linear-gradient(160deg, #eadcff, #b49be0); box-shadow: 0 0 0 1.5px #6a4aa8; }
+.card.hidden { background: repeating-linear-gradient(45deg, #3a2a5c 0 5px, #2a1f45 5px 10px); border: 2px solid var(--card); color: #fff; }
+.hand .sep { width: 10px; flex: none; align-self: stretch; border-left: 1px dashed rgba(255,255,255,.35); margin: 0 4px; }
+.card.bloody { box-shadow: 0 0 0 2px var(--blood); background: #fbe4df; }
+.card.picture_ace { background: linear-gradient(160deg, #e9f1ff, #b8caf0); box-shadow: 0 0 0 1.5px #4b6cb7; }
+.card.back { background: repeating-linear-gradient(45deg, var(--blood-deep) 0 5px, #6d1f19 5px 10px); border: 2px solid var(--card); }
+.card.lg { width: 52px; height: 74px; border-radius: 8px; }
+.card.lg b { font-size: 24px; }
+.card.lg i { font-size: 22px; }
+.card.lg em { font-size: 8.5px; bottom: 4px; }
+
+.banner { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--felt); border: 1px dashed var(--panel-hi); color: var(--ink); min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.banner svg { width: 18px; height: 18px; color: var(--brass); flex: none; }
+
+.me { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.me.is-dealer { border-color: var(--blood); }
+.me .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.me .name { font-weight: 700; font-size: 17px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.me .chips { font-size: 30px; }
+.sin-card { border: 1px solid var(--panel-hi); border-radius: 10px; padding: 9px 11px; background: var(--felt-deep); font-size: 13px; }
+.sin-card .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.sin-card .t span:last-child { font-weight: 600; font-size: 12px; }
+.sin-card .t .ready { color: var(--good); }
+.sin-card .t .wait { color: var(--muted); }
+.sin-card p { margin: 4px 0 0; color: var(--muted); }
+
+.prompt { margin-top: 14px; border-radius: 14px; background: var(--panel); border: 2px solid var(--brass); padding: 14px 16px 16px; }
+.prompt h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: .01em; }
+.prompt .text { margin: 0 0 12px; color: var(--ink); max-width: 62ch; }
+.prompt .note { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.choice { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--panel-hi); background: var(--felt); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.choice:hover:not(:disabled) { background: var(--felt-deep); border-color: var(--brass); }
+.choice .l { font-weight: 700; }
+.choice .s { font-size: 12.5px; color: var(--muted); }
+.choice.primary { background: var(--brass); color: #2a2208; border-color: var(--brass); }
+.choice.primary .s { color: #4b3f12; }
+.choice.primary:hover:not(:disabled) { background: #ebca74; }
+.choice.danger { border-color: var(--blood); }
+.choice:disabled { opacity: .45; cursor: not-allowed; }
+.slider { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--brass); }
+.slider output { font-family: var(--font-display); font-size: 26px; color: var(--brass); min-width: 3.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.presets button { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 999px; padding: 4px 14px; font-variant-numeric: tabular-nums; }
+
+.log { margin-top: 16px; color: var(--muted); font-size: 13px; }
+.log summary { cursor: pointer; padding: 6px 0; }
+.log ol { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; display: flex; flex-direction: column-reverse; border-top: 1px solid var(--panel); }
+.log li { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.log li.round { color: var(--brass); font-weight: 600; padding-top: 8px; }
+.log li.key { color: var(--ink); }
+
+.modal { position: fixed; inset: 0; background: rgba(5, 20, 17, .86); display: flex; align-items: flex-start; justify-content: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); overflow: auto; z-index: 20; }
+.modal[hidden] { display: none; }
+.sheet { background: var(--felt); border: 1px solid var(--panel-hi); border-radius: 16px; max-width: 640px; width: 100%; padding: 22px 22px 24px; }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; margin: 0 0 8px; }
+.sheet h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--brass); margin: 18px 0 6px; }
+.sheet p, .sheet li { color: var(--ink); margin: 0 0 6px; }
+.sheet ul { padding-left: 18px; margin: 0; }
+.sheet .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.rank { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.rank li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--felt-deep); font-variant-numeric: tabular-nums; }
+.rank li.me { outline: 2px solid var(--brass); }
+.rank .pos { font-family: var(--font-display); color: var(--brass); width: 2ch; }
+.rank .nm { flex: 1; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .me { grid-template-columns: minmax(0, 1fr); }
+  .top h1 { font-size: 24px; }
+  .prompt h2 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seat, .choice { transition: box-shadow .15s, background .15s, border-color .15s; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 14.6 8.9l1.5 1.5L4.5 22zM15.7 7.8l1.9-1.9a2.2 2.2 0 0 1 3.1 3.1l-1.9 1.9z" transform="rotate(0)"/><path d="m14 5 5 5-1.6 1.6-5-5z"/></svg>
+      Knife 21
+    </h1>
+    <div class="meta">
+      <span id="roundLabel">Round -</span>
+      <label class="fast"><input type="checkbox" id="fast"> Hızlı</label>
+      <button class="linkbtn" id="rulesBtn" type="button">Kurallar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="seats" id="seats" aria-label="Rakipler"></section>
+    <section class="banner" id="banner" aria-live="polite"></section>
+    <section class="me" id="me" aria-label="Senin elin"></section>
+    <section class="prompt" id="prompt" hidden></section>
+    <details class="log" id="logBox" open>
+      <summary>Olay günlüğü</summary>
+      <ol id="log"></ol>
+    </details>
+  </main>
+
+  <div class="modal" id="modal" hidden></div>
+</div>
+
+<script>
+
+// ---- rng.js ----
+// Seeded RNG so every game/simulation is reproducible.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+class Rng {
+  constructor(seed = 1) {
+    this._next = mulberry32(seed);
+  }
+  float() {
+    return this._next();
+  }
+  int(n) {
+    return Math.floor(this._next() * n);
+  }
+  range(lo, hi) {
+    return lo + this.int(hi - lo + 1);
+  }
+  chance(p) {
+    return this._next() < p;
+  }
+  pick(arr) {
+    return arr[this.int(arr.length)];
+  }
+  shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = this.int(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+}
+
+
+// ---- cards.js ----
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = ['♠', '♥', '♦', '♣'];
+
+// kind: normal | bloody | joker | golden_king | picture_ace
+function makeCard(rank, suit, kind = 'normal') {
+  return { rank, suit, kind };
+}
+
+function rankValue(rank) {
+  if (rank === 'A') return 11;
+  if (rank === 'J' || rank === 'Q' || rank === 'K') return 10;
+  return Number(rank);
+}
+
+function newDeck(rng) {
+  const cards = [];
+  for (const s of SUITS) for (const r of RANKS) cards.push(makeCard(r, s));
+  return rng.shuffle(cards);
+}
+
+
+// ---- hand.js ----
+
+
+// All raw totals a set of cards can make (aces 1/11, picture ace 1/10/11, joker 0).
+function rawTotals(cards) {
+  let sums = new Set([0]);
+  for (const c of cards) {
+    let opts;
+    if (c.kind === 'joker') opts = [0];
+    else if (c.kind === 'picture_ace') opts = [1, 10, 11];
+    else if (c.rank === 'A') opts = [1, 11];
+    else opts = [rankValue(c.rank)];
+    const next = new Set();
+    for (const s of sums) for (const o of opts) next.add(s + o);
+    sums = next;
+  }
+  return [...sums];
+}
+
+// hand = { cards, adj (joker-on-table reduction), limit (21, or 22 after joker-on-self) }
+function evaluate(hand) {
+  const adj = hand.adj || 0;
+  const limit = hand.limit || 21;
+  const raws = rawTotals(hand.cards);
+  const minRaw = Math.min(...raws);
+  const opts = raws.map((raw) => ({ raw, eff: Math.max(0, raw - adj) }));
+  const ok = opts.filter((o) => o.eff <= limit);
+  let pick;
+  let bust = false;
+  if (ok.length) {
+    pick = ok.reduce((a, b) => (b.eff > a.eff || (b.eff === a.eff && b.raw < a.raw) ? b : a));
+  } else {
+    pick = opts.reduce((a, b) => (b.eff < a.eff ? b : a));
+    bust = true;
+  }
+  return {
+    total: pick.eff,
+    bust,
+    soft: !bust && pick.raw > minRaw,
+    natural: !hand.split && hand.cards.length === 2 && adj === 0 && pick.eff === 21,
+    limit,
+  };
+}
+
+// Single comparable score: bust < totals < natural blackjack.
+function score(ev) {
+  if (ev.bust) return -1;
+  return ev.natural ? 100 : ev.total;
+}
+
+
+// ---- config.js ----
+// Every balance number lives here. Change numbers, not code, while tuning.
+const CONFIG = {
+  startChips: 1000,
+  minBet: 50,
+  maxBet: 250,
+  rounds: 15,
+
+  dealerHitsSoft17: true,
+  blackjackPays: 1.5,
+
+  // Dealer seat economics: the dealer keeps only a share of the table's profit
+  // and eats only a share of its losses; the rest goes to / comes from the house.
+  dealerProfitShare: 0.3,
+  dealerLossShare: 0.6,
+
+  // Per-card chance of a special card (rolled for every card dealt to a player).
+  // joker and bloody can only appear in the first two cards. The dealer can only get picture_ace.
+  special: {
+    joker: 0.008,
+    bloody: 0.02,
+    goldenKing: 0.007,
+    goldenQueen: 0.005,
+    goldenJack: 0.005,
+    greenKing: 0.005, // poisoned: drawing another card loses it
+    blueQueen: 0.005, // crying: another 10-value card in the hand makes it vanish
+    purpleJack: 0.005, // warrior: another 10-value card arriving in the hand vanishes instead
+    pictureAce: 0.006,
+  },
+  bloodyMatchBoost: 0.1, // chance a hit matches the bloody card's rank
+  jokerTableRange: [1, 5],
+
+  // Sins: single-use. Chosen (1 of 2 random) at sinChoiceRound; at sinRerollRound everyone gets 1 random sin,
+  // replacing whatever is left. A dealer keeps an unused sin until the seat changes.
+  sinChoiceRound: 3,
+  sinRerollRound: 13,
+  slothLossShare: 0, // Tembellik refunds the whole bet (0 = free fold, 0.5 = old half-bet cost)
+  greed: { win: 0.4, lose: 0.25 }, // Açgözlülük: extra share of the bet won / lost
+  pride: { multiplier: 5 }, // Kibir: payout multiplier for a blackjack; anything else loses the bet
+
+  // Dealer cheating and accusations
+  cheat: {
+    // expected number of players who get a private hint, per cheat kind
+    // (Dikiz is nearly invisible; Sanatsever is noticed by about one player)
+    // A cheat that was just used is locked until the dealer uses the other one (reset when the seat changes).
+    hint: { peek: 0.4, artist: 1 },
+    falseHintChance: 0.15, // chance one player gets a false hint when the dealer did not cheat
+    catchPenalty: 40, // dealer pays this per correct accuser (and the accuser receives it)
+    wrongAccusePenalty: 40,
+    corruptAfter: 2, // consecutive uncaught cheating rounds before the dealer may escape by stabbing
+  },
+};
+
+function deepMerge(base, over) {
+  const out = Array.isArray(base) ? base.slice() : { ...base };
+  for (const k of Object.keys(over || {})) {
+    if (over[k] && typeof over[k] === 'object' && !Array.isArray(over[k])) {
+      out[k] = deepMerge(base[k] || {}, over[k]);
+    } else {
+      out[k] = over[k];
+    }
+  }
+  return out;
+}
+
+const DEFAULT_CONFIG = CONFIG;
+
+
+// ---- engine.js ----
+
+
+
+
+
+const SINS = ['lust', 'sloth', 'wrath', 'envy', 'greed', 'gluttony', 'pride'];
+const CHEATS = ['peek', 'artist']; // Dikiz, Sanatsever
+
+// declared blind in the hidden phase. Pride is declared before the bet, Gluttony is an action on your own turn.
+const HIDDEN_SINS = new Set(['lust', 'sloth', 'wrath', 'envy', 'greed']);
+// cards a Pride player never receives
+const NEGATIVE_KINDS = new Set(['bloody', 'green_king', 'blue_queen']);
+const isTen = (c) => c.kind !== 'joker' && ['10', 'J', 'Q', 'K'].includes(c.rank);
+
+// Every chip movement goes through adjust(), so sum(player chips) + house is constant.
+class Game {
+  constructor({ players, seed = 1, config = {}, log = false, onEvent = null }) {
+    this.cfg = deepMerge(DEFAULT_CONFIG, config);
+    this.rng = new Rng(seed);
+    this.log = log;
+    this.onEvent = onEvent; // async-friendly hook: the UI can await here to pace the game
+    this.events = [];
+    this.players = players.map((p, i) => ({
+      id: i,
+      name: p.name ?? `P${i + 1}`,
+      bot: p.bot,
+      chips: this.cfg.startChips,
+      sin: null,
+      sinReadyRound: Infinity, // no sin yet; becomes the round it was granted, back to Infinity once spent
+      hand: null,
+      hand2: null,
+      cur: null,
+      bet: 0,
+      status: 'idle',
+    }));
+    this.initialTotal = this.cfg.startChips * this.players.length;
+    this.house = 0;
+    this.round = 0;
+    this.deck = [];
+    this.dealerId = null;
+    this.lastDealerId = null;
+    this.lastCheat = null; // the dealer's most recent cheat; it stays locked until they use the other one
+    this.undetected = 0; // consecutive uncaught cheating rounds of the current dealer
+    this.lastStabbedBy = new Map();
+    this.stats = this._newStats();
+  }
+
+  _newStats() {
+    const per = () => ({ dealerRounds: 0, dealerDelta: 0, playerRounds: 0, playerDelta: 0, sin: null });
+    const sinUses = {};
+    for (const s of SINS) sinUses[s] = 0;
+    return {
+      per: this.players.map(per),
+      cheats: 0,
+      cheatKinds: {},
+      caught: 0,
+      wrongAccusations: 0,
+      falseHints: 0,
+      stabs: { player21: 0, dealer21: 0, corrupt: 0 },
+      noEscapeRounds: 0,
+      duels: 0,
+      slothCounters: 0,
+      sinUses,
+      jokers: { self: 0, table: 0 },
+      bloody: { raised: 0, forfeited: 0 },
+      specials: {}, // cards created, by kind
+      effects: { green_lost: 0, blue_lost: 0, purple_block: 0, jack_swaps: 0, splits: 0, goldenQueenSplits: 0 },
+      greedWon: 0,
+      greedLost: 0,
+      prideBlackjacks: 0,
+      freeBetRounds: 0,
+    };
+  }
+
+  async emit(type, data = {}) {
+    const evt = { round: this.round, type, ...data };
+    if (this.log) this.events.push(evt);
+    if (this.onEvent) await this.onEvent(evt, this);
+  }
+
+  adjust(p, delta) {
+    p.chips += delta;
+    this.house -= delta;
+  }
+
+  // players in seat order starting from the dealer's left, dealer excluded
+  seatOrder() {
+    const n = this.players.length;
+    const out = [];
+    for (let i = 1; i < n; i++) out.push(this.players[(this.dealerId + i) % n]);
+    return out;
+  }
+
+  availableCheats() {
+    return CHEATS.filter((k) => k !== this.lastCheat);
+  }
+
+  // ---- cards -------------------------------------------------------------
+  drawNormal() {
+    if (this.deck.length === 0) this.deck = newDeck(this.rng);
+    return this.deck.pop();
+  }
+
+  special(kind, rank, suit) {
+    this.stats.specials[kind] = (this.stats.specials[kind] || 0) + 1;
+    return makeCard(rank, suit, kind);
+  }
+
+  draw(owner, { initial = false } = {}) {
+    const sp = this.cfg.special;
+    const rng = this.rng;
+    let card = this.drawNormal();
+    if (owner.id === this.dealerId) {
+      if (rng.chance(sp.pictureAce)) return this.special('picture_ace', 'A', card.suit);
+      return card;
+    }
+    if (!initial && owner.bloodyRank && rng.chance(this.cfg.bloodyMatchBoost)) {
+      card = makeCard(owner.bloodyRank, card.suit);
+    }
+    const table = [];
+    if (initial) table.push(['joker', 'JK', '★', sp.joker], ['bloody', card.rank, card.suit, sp.bloody]);
+    table.push(
+      ['golden_king', 'K', card.suit, sp.goldenKing],
+      ['golden_queen', 'Q', card.suit, sp.goldenQueen],
+      ['golden_jack', 'J', card.suit, sp.goldenJack],
+      ['green_king', 'K', card.suit, sp.greenKing],
+      ['blue_queen', 'Q', card.suit, sp.blueQueen],
+      ['purple_jack', 'J', card.suit, sp.purpleJack],
+      ['picture_ace', 'A', card.suit, sp.pictureAce],
+    );
+    const u = rng.float();
+    let t = 0;
+    for (const [kind, rank, suit, chance] of table) {
+      t += chance;
+      if (u < t) {
+        if (owner.pride && NEGATIVE_KINDS.has(kind)) return card; // pride players never get negative cards
+        return this.special(kind, rank, suit);
+      }
+    }
+    return card;
+  }
+
+  // Adds a card that arrives after the initial deal (hit, lust, envy, gluttony).
+  // Coloured cards react here. Returns false if the card vanished.
+  async addCard(p, hand, card, src) {
+    const own = src === 'hit' || src === 'gluttony';
+    if (own) {
+      const had = hand.cards.length;
+      hand.cards = hand.cards.filter((c) => c.kind !== 'green_king');
+      if (hand.cards.length < had) {
+        this.stats.effects.green_lost++;
+        await this.emit('green_lost', { id: p.id });
+      }
+    }
+    if (isTen(card)) {
+      const pj = hand.cards.find((c) => c.kind === 'purple_jack');
+      if (pj) {
+        this.stats.effects.purple_block++;
+        await this.emit('purple_block', { id: p.id });
+        return false;
+      }
+      const bi = hand.cards.findIndex((c) => c.kind === 'blue_queen');
+      if (bi >= 0) {
+        hand.cards.splice(bi, 1);
+        this.stats.effects.blue_lost++;
+        await this.emit('blue_lost', { id: p.id });
+      }
+    }
+    hand.cards.push(card);
+    return true;
+  }
+
+  // ---- bot views ---------------------------------------------------------
+  curHand(p) {
+    return p.cur || p.hand;
+  }
+
+  // For a Pride player one of the two dealt cards is hidden from its owner the whole round.
+  ownerCards(p, hand) {
+    return hand.cards.map((c, i) => (p.pride && hand === p.hand && i === p.prideHide ? { rank: '?', suit: '?', kind: 'hidden' } : { ...c }));
+  }
+
+  ownerEval(p, hand) {
+    if (p.pride && hand === p.hand) {
+      return evaluate({ ...hand, cards: hand.cards.filter((_, i) => i !== p.prideHide) });
+    }
+    return evaluate(hand);
+  }
+
+  view(p, phase, extra = {}) {
+    const dealer = this.players[this.dealerId];
+    const open = phase === 'play' || phase === 'accuse' || phase === 'gluttony';
+    const h = p.hand ? this.curHand(p) : null;
+    return {
+      rng: this.rng,
+      cfg: this.cfg,
+      round: this.round,
+      rounds: this.cfg.rounds,
+      phase,
+      dealerId: this.dealerId,
+      dealerUpValue: dealer.hand ? rankValue(dealer.hand.cards[0].rank) : null,
+      me: {
+        id: p.id,
+        chips: p.chips,
+        bet: p.bet,
+        freeBet: !!p.freeBet,
+        sin: p.sin,
+        sinReady: this.round >= p.sinReadyRound,
+        pride: !!p.pride,
+        cards: h ? this.ownerCards(p, h) : [],
+        ev: h ? this.ownerEval(p, h) : null,
+        split: !!p.hand2,
+        isDealer: p.id === this.dealerId,
+        lastStabbedBy: this.lastStabbedBy.get(p.id) ?? null,
+        undetected: this.undetected,
+      },
+      players: this.players.map((q) => ({
+        id: q.id,
+        chips: q.chips,
+        bet: q.bet,
+        status: q.status,
+        isDealer: q.id === this.dealerId,
+        untouchable: !!q.pride,
+        ncards: q.hand ? q.hand.cards.length : 0,
+        cards: open && q.id !== p.id && q.id !== this.dealerId && q.hand ? q.hand.cards.map((c) => ({ ...c })) : null,
+      })),
+      ...extra,
+    };
+  }
+
+  // ---- game --------------------------------------------------------------
+  async play() {
+    // first dealer: lowest card drawn (ace low)
+    const draws = this.players.map((p) => {
+      const c = this.drawNormal();
+      return { p, v: c.rank === 'A' ? 1 : rankValue(c.rank) };
+    });
+    const low = Math.min(...draws.map((d) => d.v));
+    this.dealerId = this.rng.pick(draws.filter((d) => d.v === low)).p.id;
+    await this.emit('first_dealer', { dealer: this.dealerId });
+
+    for (let r = 1; r <= this.cfg.rounds; r++) {
+      this.round = r;
+      await this.playRound();
+    }
+    await this.emit('game_end', {});
+    const ranking = this.players
+      .map((p) => ({ id: p.id, name: p.name, chips: p.chips }))
+      .sort((a, b) => b.chips - a.chips);
+    return { ranking, chips: this.players.map((p) => p.chips), stats: this.stats, house: this.house };
+  }
+
+  // Sins are single-use. Choice: 2 random options, pick one (sinChoiceRound). Reroll: everyone gets 1 random sin (sinRerollRound).
+  async grantSins(mode) {
+    for (const p of this.players) {
+      if (mode === 'choose') {
+        const options = this.rng.shuffle(SINS).slice(0, 2);
+        const pick = p.bot.chooseSin ? await p.bot.chooseSin(options, { rng: this.rng }) : options[0];
+        p.sin = options.includes(pick) ? pick : options[0];
+        this.stats.per[p.id].sin = p.sin;
+      } else {
+        p.sin = this.rng.pick(SINS);
+        this.stats.per[p.id].sin2 = p.sin;
+        await this.emit('sin_reroll', { id: p.id, sin: p.sin });
+      }
+      p.sinReadyRound = this.round; // held (even by the dealer) until used
+    }
+  }
+
+  spend(p) {
+    p.sinReadyRound = Infinity;
+    this.stats.sinUses[p.sin]++;
+  }
+
+  async playRound() {
+    const cfg = this.cfg;
+    const rng = this.rng;
+    const dealer = this.players[this.dealerId];
+    const order = this.seatOrder();
+    this.deck = newDeck(rng);
+    this.stats.per[dealer.id].dealerRounds++;
+    await this.emit('round_start', { dealer: dealer.id });
+    if (this.round === cfg.sinChoiceRound) await this.grantSins('choose');
+    if (this.round === cfg.sinRerollRound) await this.grantSins('reroll');
+
+    // 1. bets (Kibir is declared first: forced max bet)
+    for (const p of order) {
+      p.hand = { cards: [], adj: 0, limit: 21 };
+      p.hand2 = null;
+      p.cur = null;
+      p.status = 'playing';
+      p.doubled = false;
+      p.duelWith = null;
+      p.bloodyRank = null;
+      p.pride = false;
+      p.prideHide = null;
+      p.greed = false;
+      p.gluttonUsed = false;
+      p.noDouble = false;
+      p.freeBet = p.chips <= 0;
+      p.lastDelta = 0;
+      if (p.freeBet) {
+        p.bet = cfg.minBet;
+        this.stats.freeBetRounds++;
+      } else {
+        if (p.sin === 'pride' && this.round >= p.sinReadyRound && p.bot.pride) {
+          if (await p.bot.pride(this.view(p, 'pride'))) {
+            p.pride = true;
+            this.spend(p);
+            await this.emit('pride', { by: p.id });
+          }
+        }
+        if (p.pride) {
+          p.bet = Math.min(cfg.maxBet, p.chips);
+        } else {
+          const want = p.bot.bet ? await p.bot.bet(this.view(p, 'bet')) : cfg.minBet;
+          const hi = Math.min(cfg.maxBet, p.chips);
+          const lo = Math.min(cfg.minBet, p.chips);
+          p.bet = Math.max(lo, Math.min(hi, Math.round(want)));
+        }
+      }
+      this.stats.per[p.id].playerRounds++;
+    }
+    await this.emit('bets', { dealer: dealer.id });
+
+    // 2. deal (face down). The initial deal is exempt from the coloured-card reactions.
+    dealer.hand = { cards: [], adj: 0, limit: 21 };
+    dealer.status = 'dealer';
+    dealer.bet = 0;
+    for (const p of order) for (let i = 0; i < 2; i++) p.hand.cards.push(this.draw(p, { initial: true }));
+    for (let i = 0; i < 2; i++) dealer.hand.cards.push(this.draw(dealer, { initial: true }));
+
+    // pride: one of your own two cards stays hidden from you all round
+    for (const p of order) if (p.pride) p.prideHide = rng.int(2);
+
+    // jokers: forced use, joker is replaced by a normal card
+    for (const p of order) {
+      for (let idx = p.hand.cards.findIndex((c) => c.kind === 'joker'); idx >= 0; idx = p.hand.cards.findIndex((c) => c.kind === 'joker')) {
+        p.hand.cards[idx] = this.drawNormal();
+        const mode = p.bot.joker ? await p.bot.joker(this.view(p, 'joker')) : 'self';
+        if (mode === 'table') {
+          this.stats.jokers.table++;
+          const [lo, hi] = cfg.jokerTableRange;
+          for (const q of this.players) {
+            if (q.id === p.id || !q.hand || q.pride) continue; // pride players are untouchable
+            q.hand.adj += rng.range(lo, hi);
+          }
+          await this.emit('joker', { by: p.id, mode });
+        } else {
+          this.stats.jokers.self++;
+          p.hand.limit = 22;
+          await this.emit('joker', { by: p.id, mode: 'self' });
+        }
+      }
+    }
+
+    // bloody cards: raise the bet to at least 2x or forfeit the round
+    for (const p of order) {
+      const b = p.hand.cards.find((c) => c.kind === 'bloody');
+      if (!b) continue;
+      p.bloodyRank = b.rank;
+      const canRaise = p.freeBet || p.chips >= p.bet * 2;
+      let choice = p.bot.bloody ? await p.bot.bloody(this.view(p, 'bloody')) : 'raise';
+      if (!canRaise) choice = 'forfeit';
+      if (choice === 'raise') {
+        p.bet *= 2;
+        this.stats.bloody.raised++;
+        await this.emit('bloody', { by: p.id, choice });
+      } else {
+        p.status = 'forfeit';
+        this.stats.bloody.forfeited++;
+        await this.emit('bloody', { by: p.id, choice: 'forfeit' });
+      }
+    }
+
+    await this.emit('dealt', { dealer: dealer.id });
+
+    // 3. hidden phase: sins are declared blind, then resolved in seat order
+    await this.hiddenPhase(order);
+
+    // 4/5. open phase: everyone's cards are visible, dealer's left plays first
+    await this.emit('open', { dealer: dealer.id });
+    for (const p of order) if (p.status === 'playing') await this.playHand(p);
+
+    // 6. dealer: cheat, hints, accusations, then plays out
+    const { cheated, caught } = await this.dealerPhase(dealer, order);
+
+    // 7. payout
+    await this.payout(dealer, order);
+
+    // knife
+    await this.knifePhase(dealer, order, cheated, caught);
+    await this.emit('round_end', {});
+  }
+
+  async hiddenPhase(order) {
+    const cfg = this.cfg;
+    const used = new Set();
+    const decl = [];
+    for (const p of order) {
+      if (p.status !== 'playing') continue;
+      if (!p.sin || !HIDDEN_SINS.has(p.sin) || this.round < p.sinReadyRound) continue;
+      if (!p.bot.hidden) continue;
+      const a = await p.bot.hidden(this.view(p, 'hidden'));
+      if (a && a.use) decl.push({ p, a });
+    }
+    const validTarget = (p, id) => {
+      const t = this.players[id];
+      return t && t.id !== p.id && t.id !== this.dealerId && t.status === 'playing' && !t.pride;
+    };
+    const spend = (p) => {
+      used.add(p.id);
+      this.spend(p);
+    };
+    for (const d of decl) used.add(d.p.id);
+
+    // wrath first, so sloth can counter it
+    for (const { p, a } of decl) {
+      if (p.sin !== 'wrath' || p.status !== 'playing' || !validTarget(p, a.target)) continue;
+      const t = this.players[a.target];
+      if (p.duelWith || t.duelWith) continue;
+      this.spend(p);
+      const canCounter = t.sin === 'sloth' && this.round >= t.sinReadyRound && !declaredBy(decl, t.id);
+      if (canCounter && t.bot.slothCounter && (await t.bot.slothCounter(this.view(t, 'hidden', { threatBy: p.id })))) {
+        t.status = 'fold';
+        this.spend(t);
+        this.stats.slothCounters++;
+        await this.emit('sloth_counter', { by: t.id, against: p.id });
+      } else {
+        p.duelWith = t.id;
+        t.duelWith = p.id;
+        this.stats.duels++;
+        await this.emit('duel', { a: p.id, b: t.id });
+      }
+    }
+
+    for (const { p, a } of decl) {
+      if (p.sin === 'wrath' || p.status !== 'playing') continue;
+      if (p.sin === 'sloth') {
+        if (p.duelWith) continue;
+        spend(p);
+        p.status = 'fold';
+        await this.emit('sloth', { by: p.id });
+      } else if (p.sin === 'greed') {
+        if (p.duelWith) continue; // greed only counts against the dealer
+        spend(p);
+        p.greed = true;
+        await this.emit('greed', { by: p.id });
+      } else if (p.sin === 'lust' && validTarget(p, a.target)) {
+        spend(p);
+        const t = this.players[a.target];
+        await this.addCard(t, t.hand, makeCard(rng_pick(this.rng, RANKS), '♥'), 'lust');
+        await this.emit('lust', { by: p.id, target: t.id });
+      } else if (p.sin === 'envy' && validTarget(p, a.target)) {
+        spend(p);
+        const t = this.players[a.target];
+        const src = this.rng.pick(t.hand.cards);
+        await this.addCard(p, p.hand, makeCard(src.rank, src.suit), 'envy');
+        await this.emit('envy', { by: p.id, target: t.id });
+      }
+    }
+    void cfg;
+  }
+
+  // Plays one player's turn; a split player plays both hands.
+  async playHand(p) {
+    p.cur = p.hand;
+    await this.playOne(p, p.hand);
+    if (p.hand2) {
+      p.cur = p.hand2;
+      await this.emit('split_second', { id: p.id });
+      await this.playOne(p, p.hand2);
+    }
+    p.cur = null;
+    const hands = p.hand2 ? [p.hand, p.hand2] : [p.hand];
+    p.status = hands.every((h) => evaluate(h).bust) ? 'bust' : 'stand';
+  }
+
+  async playOne(p, hand) {
+    const cfg = this.cfg;
+    const isFirst = hand === p.hand;
+    for (let guard = 0; guard < 30; guard++) {
+      const ev = evaluate(hand);
+      if (ev.bust) {
+        await this.emit('action', { id: p.id, act: 'bust' });
+        return;
+      }
+      if (ev.total >= 21) {
+        await this.emit('action', { id: p.id, act: 'stand', auto: true });
+        return;
+      }
+      const two = hand.cards.length === 2;
+      const canAfford = p.freeBet || p.chips >= p.bet * 2;
+      const canDouble = two && !p.doubled && !hand.split && !p.pride && !p.noDouble && canAfford;
+      const pair = two && hand.cards[0].rank === hand.cards[1].rank;
+      const golden = hand.cards.some((c) => c.kind === 'golden_queen');
+      const canSplit = isFirst && !p.hand2 && two && !p.doubled && !p.pride && !p.duelWith && canAfford && (pair || golden);
+      const canJack = two && !hand.split && !p.pride && hand.cards.some((c) => c.kind === 'golden_jack') && !hand.jackUsed;
+      const canGluttony = p.sin === 'gluttony' && this.round >= p.sinReadyRound && !p.gluttonUsed && !p.pride;
+      let act = p.bot.act ? await p.bot.act(this.view(p, 'play', { canDouble, canSplit, canJack, canGluttony })) : 'stand';
+      if (act === 'double' && !canDouble) act = 'hit';
+      if (act === 'split' && !canSplit) act = 'hit';
+      if (act === 'jack' && !canJack) act = 'hit';
+      if (act === 'gluttony' && !canGluttony) act = 'hit';
+
+      if (act === 'stand') {
+        await this.emit('action', { id: p.id, act: 'stand' });
+        return;
+      }
+      if (act === 'double') {
+        p.doubled = true;
+        p.bet *= 2;
+        await this.addCard(p, hand, this.draw(p), 'hit');
+        await this.emit('action', { id: p.id, act: 'double' });
+        return;
+      }
+      if (act === 'split') {
+        const [c1, c2] = hand.cards;
+        const viaGold = !pair;
+        this.stats.effects.splits++;
+        if (viaGold) this.stats.effects.goldenQueenSplits++;
+        p.hand2 = { cards: [c2], adj: hand.adj, limit: hand.limit, split: true, bet: p.bet };
+        hand.cards = [c1];
+        hand.split = true;
+        hand.cards.push(this.draw(p));
+        p.hand2.cards.push(this.draw(p));
+        await this.emit('action', { id: p.id, act: 'split', viaGold });
+        continue;
+      }
+      if (act === 'jack') {
+        // Altın vale: replace the card next to it with a random one
+        const ji = hand.cards.findIndex((c) => c.kind === 'golden_jack');
+        const ni = ji === 0 ? 1 : 0;
+        hand.cards[ni] = this.draw(p);
+        hand.jackUsed = true;
+        this.stats.effects.jack_swaps++;
+        await this.emit('action', { id: p.id, act: 'jack' });
+        continue;
+      }
+      if (act === 'gluttony') {
+        // Oburluk: three random cards, you pick the next one. No double down this round.
+        const cands = [this.draw(p), this.draw(p), this.draw(p)];
+        let idx = p.bot.pickCard ? await p.bot.pickCard(this.view(p, 'gluttony', { candidates: cands.map((c) => ({ ...c })) })) : 0;
+        if (!(idx >= 0 && idx < 3)) idx = 0;
+        p.gluttonUsed = true;
+        p.noDouble = true;
+        this.spend(p);
+        await this.addCard(p, hand, cands[idx], 'gluttony');
+        await this.emit('action', { id: p.id, act: 'gluttony' });
+        continue;
+      }
+      await this.addCard(p, hand, this.draw(p), 'hit');
+      await this.emit('action', { id: p.id, act: 'hit' });
+    }
+    void cfg;
+  }
+
+  async dealerPhase(dealer, order) {
+    const cfg = this.cfg;
+    const rng = this.rng;
+    let cheated = false;
+    let caught = false;
+
+    // Two cheats, one per round at most. A cheat that was just used is locked until the other one is used.
+    //   peek   (Dikiz)      - dealer sees the next card and burns it if it would bust them
+    //   artist (Sanatsever) - hole card becomes a face card
+    const avail = this.availableCheats();
+    const wants = dealer.bot.cheat ? await dealer.bot.cheat(this.view(dealer, 'dealer', { available: avail })) : false;
+    let kind = wants === true ? avail[0] : wants;
+    if (!kind || !avail.includes(kind)) kind = false;
+    if (kind) {
+      cheated = true;
+      this.lastCheat = kind;
+      this.stats.cheats++;
+      this.stats.cheatKinds[kind] = (this.stats.cheatKinds[kind] || 0) + 1;
+      if (kind === 'artist') dealer.hand.cards[1] = makeCard(rng.pick(['10', 'J', 'Q', 'K']), '♣');
+      else if (kind === 'peek') dealer.peek = true;
+      await this.emit('cheat', { dealer: dealer.id, kind });
+    }
+
+    // hints are private; a few false hints keep accusations a bluff game
+    const hint = new Set();
+    const watchers = order.filter((p) => p.status !== 'idle');
+    if (cheated) {
+      const x = cfg.cheat.hint[kind] ?? 1; // expected number of players who notice
+      const n = Math.floor(x) + (rng.chance(x - Math.floor(x)) ? 1 : 0);
+      for (const p of rng.shuffle(watchers).slice(0, n)) hint.add(p.id);
+    } else if (watchers.length && rng.chance(cfg.cheat.falseHintChance)) {
+      hint.add(rng.pick(watchers).id);
+      this.stats.falseHints++;
+    }
+
+    // accusations
+    let correct = 0;
+    for (const p of watchers) {
+      const acc = p.bot.accuse ? await p.bot.accuse(this.view(p, 'accuse', { hint: hint.has(p.id) })) : false;
+      if (!acc) continue;
+      if (cheated) {
+        correct++;
+        this.adjust(p, cfg.cheat.catchPenalty);
+        await this.emit('accuse_ok', { by: p.id });
+      } else {
+        const pay = Math.min(p.chips, cfg.cheat.wrongAccusePenalty);
+        this.adjust(p, -pay);
+        this.stats.wrongAccusations++;
+        await this.emit('accuse_wrong', { by: p.id });
+      }
+    }
+    if (correct > 0) {
+      caught = true;
+      this.stats.caught++;
+      const pay = Math.min(dealer.chips, cfg.cheat.catchPenalty * correct);
+      this.adjust(dealer, -pay);
+      this.stats.per[dealer.id].dealerDelta -= pay;
+    }
+
+    // dealer plays out by the fixed rule
+    await this.emit('dealer_reveal', { dealer: dealer.id });
+    for (let guard = 0; guard < 20; guard++) {
+      const ev = evaluate(dealer.hand);
+      if (ev.bust) break;
+      const hit = ev.total < 17 || (ev.total === 17 && ev.soft && cfg.dealerHitsSoft17);
+      if (!hit) break;
+      if (dealer.peek) {
+        dealer.peek = false; // one peek per round
+        if (this.deck.length) {
+          const next = this.deck[this.deck.length - 1];
+          const probe = { ...dealer.hand, cards: [...dealer.hand.cards, next] };
+          if (evaluate(probe).bust) this.deck.pop(); // burn the bad card
+        }
+      }
+      dealer.hand.cards.push(this.draw(dealer));
+      await this.emit('dealer_draw', { dealer: dealer.id });
+    }
+    dealer.peek = false;
+    return { cheated, caught };
+  }
+
+  // result of one hand against the dealer, in chips (positive = player wins)
+  settleHand(p, hand, dev, ds) {
+    const cfg = this.cfg;
+    const ev = evaluate(hand);
+    const bet = hand === p.hand ? p.bet : hand.bet;
+    const ps = score(ev);
+    if (p.pride) {
+      // Kibir: only a blackjack wins (x5); anything else loses the bet
+      if (ev.natural && dev.natural) return 0;
+      if (ev.natural) {
+        this.stats.prideBlackjacks++;
+        return Math.round(bet * cfg.pride.multiplier);
+      }
+      return -bet;
+    }
+    let result;
+    if (ps < 0) result = -1;
+    else if (ds < 0) result = 1;
+    else result = ps > ds ? 1 : ps < ds ? -1 : 0;
+    if (result === 1) {
+      let mult = ev.natural ? cfg.blackjackPays : 1;
+      if (p.doubled && hand === p.hand && p.hand.cards.some((c) => c.kind === 'golden_king')) mult *= 2;
+      if (p.greed) {
+        mult *= 1 + cfg.greed.win;
+        this.stats.greedWon++;
+      }
+      return Math.round(bet * mult);
+    }
+    if (result === -1) {
+      const mult = p.greed ? 1 + cfg.greed.lose : 1;
+      if (p.greed) this.stats.greedLost++;
+      return -Math.round(bet * mult);
+    }
+    return 0;
+  }
+
+  async payout(dealer, order) {
+    const cfg = this.cfg;
+    const dev = evaluate(dealer.hand);
+    const ds = score(dev);
+    let dealerNet = 0; // positive = table profit for the dealer seat
+
+    // duels: only against each other, loser's bet goes to the winner
+    const done = new Set();
+    for (const p of order) {
+      if (!p.duelWith || done.has(p.id)) continue;
+      const q = this.players[p.duelWith];
+      done.add(p.id);
+      done.add(q.id);
+      const sp = score(evaluate(p.hand));
+      const sq = score(evaluate(q.hand));
+      let win = null;
+      let lose = null;
+      if (sp < 0 && sq < 0) {
+        /* both bust: push */
+      } else if (sp > sq) {
+        win = p;
+        lose = q;
+      } else if (sq > sp) {
+        win = q;
+        lose = p;
+      }
+      if (win) {
+        const amt = Math.min(lose.bet, lose.chips);
+        this.adjust(win, amt);
+        this.adjust(lose, -amt);
+        win.lastDelta = amt;
+        lose.lastDelta = -amt;
+        this.stats.per[win.id].playerDelta += amt;
+        this.stats.per[lose.id].playerDelta -= amt;
+        await this.emit('duel_result', { winner: win.id, loser: lose.id, amount: amt });
+      }
+    }
+
+    for (const p of order) {
+      if (p.duelWith) continue;
+      let delta = 0;
+      if (p.status === 'forfeit') {
+        delta = -p.bet;
+      } else if (p.status === 'fold') {
+        delta = -Math.round(p.bet * cfg.slothLossShare);
+      } else {
+        for (const h of p.hand2 ? [p.hand, p.hand2] : [p.hand]) delta += this.settleHand(p, h, dev, ds);
+      }
+      if (delta < 0 && p.freeBet) delta = 0; // free bet costs nothing
+      delta = Math.max(delta, -p.chips);
+      this.adjust(p, delta);
+      this.stats.per[p.id].playerDelta += delta;
+      p.lastDelta = delta;
+      dealerNet -= delta;
+    }
+
+    const share = dealerNet > 0 ? cfg.dealerProfitShare : cfg.dealerLossShare;
+    let dealerDelta = Math.round(dealerNet * share);
+    dealerDelta = Math.max(dealerDelta, -dealer.chips);
+    this.adjust(dealer, dealerDelta);
+    this.stats.per[dealer.id].dealerDelta += dealerDelta;
+    dealer.lastDelta = dealerDelta;
+    await this.emit('payout', { dealerNet, dealerDelta });
+  }
+
+  async knifePhase(dealer, order, cheated, caught) {
+    const cfg = this.cfg;
+    const rng = this.rng;
+
+    // consecutive uncaught cheats make the dealer "corrupt"
+    if (cheated && !caught) this.undetected++;
+    else this.undetected = 0;
+
+    const eligible = order.filter((p) => {
+      if (p.status !== 'stand') return false;
+      const hands = p.hand2 ? [p.hand, p.hand2] : [p.hand];
+      return hands.some((h) => {
+        const ev = evaluate(h);
+        return !ev.bust && ev.total === 21;
+      });
+    });
+    const dev = evaluate(dealer.hand);
+    const dealer21 = !dev.bust && dev.total === 21;
+    const corrupt = this.undetected >= cfg.cheat.corruptAfter;
+
+    let stabber = null;
+    let kind = null;
+    if (eligible.length) {
+      const top = Math.max(...eligible.map((p) => p.bet));
+      stabber = rng.pick(eligible.filter((p) => p.bet === top));
+      kind = 'player21';
+    } else if (dealer21) {
+      stabber = dealer;
+      kind = 'dealer21';
+    } else if (corrupt) {
+      stabber = dealer;
+      kind = 'corrupt';
+    }
+    if (!stabber) {
+      this.stats.noEscapeRounds++;
+      return;
+    }
+
+    let candidates = this.players.filter((q) => q.id !== stabber.id && q.id !== dealer.id);
+    if (kind !== 'player21') {
+      // the dealer escapes: not back onto whoever dealt just before them
+      candidates = this.players.filter((q) => q.id !== dealer.id && q.id !== this.lastDealerId);
+      if (!candidates.length) candidates = this.players.filter((q) => q.id !== dealer.id);
+    }
+    // Kibir makes you untouchable: nobody can stab you that round (unless there is no one else)
+    const touchable = candidates.filter((q) => !q.pride);
+    if (touchable.length) candidates = touchable;
+    if (!candidates.length) return;
+    const ids = candidates.map((q) => q.id);
+    const v = this.view(stabber, 'stab', { candidates: ids, kind });
+    let target = stabber.bot.stab ? await stabber.bot.stab(v, ids) : rng.pick(ids);
+    if (!ids.includes(target)) target = rng.pick(ids);
+
+    this.stats.stabs[kind]++;
+    this.lastStabbedBy.set(target, stabber.id);
+    this.lastDealerId = dealer.id;
+    this.dealerId = target;
+    this.undetected = 0;
+    this.lastCheat = null; // a new dealer starts with both cheats open
+    await this.emit('stab', { from: stabber.id, to: target, kind, oldDealer: dealer.id, candidates: ids });
+  }
+}
+
+function declaredBy(decl, id) {
+  return decl.some((d) => d.p.id === id);
+}
+
+function rng_pick(rng, arr) {
+  return rng.pick(arr);
+}
+
+
+// ---- bots.js ----
+
+
+// Simple heuristic bots. They exist to stress-test balance, not to play perfectly.
+// Every decision uses only what a human would see in that phase (the view object).
+
+const TRAITS = {
+  // balanced, textbook-ish play
+  steady: {
+    standVs: 6, // stands on 12-16 when dealer upcard <= this
+    betLevel: 0.4, // 0..1 inside [minBet, maxBet]
+    sinRate: 0.5,
+    cheatKind: 'mixed',
+    cheatRate: 0.6,
+    accuseOnHint: 0.7,
+    paranoia: 0.03,
+    stab: 'leader',
+    jokerTable: 0.5,
+  },
+  // takes risks: bigger bets, cheats more, hits more
+  bold: {
+    standVs: 4,
+    betLevel: 0.75,
+    sinRate: 0.8,
+    cheatKind: 'artist',
+    cheatRate: 0.9,
+    accuseOnHint: 0.6,
+    paranoia: 0.02,
+    stab: 'leader',
+    jokerTable: 0.7,
+  },
+  // careful, suspicious, holds grudges
+  vengeful: {
+    standVs: 7,
+    betLevel: 0.25,
+    sinRate: 0.35,
+    cheatKind: 'peek',
+    cheatRate: 0.35,
+    accuseOnHint: 0.9,
+    paranoia: 0.08,
+    stab: 'revenge',
+    jokerTable: 0.4,
+  },
+};
+
+const BOT_TYPES = Object.keys(TRAITS);
+
+function makeBot(type = 'steady') {
+  const t = TRAITS[type];
+  if (!t) throw new Error(`unknown bot type: ${type}`);
+
+  const rivals = (v) => v.players.filter((q) => !q.isDealer && q.id !== v.me.id && q.status === 'playing' && !q.untouchable);
+  const leader = (list) => list.slice().sort((a, b) => b.chips - a.chips)[0];
+
+  return {
+    type,
+
+    chooseSin(options, { rng }) {
+      return rng.pick(options);
+    },
+
+    bet(v) {
+      const { minBet, maxBet } = v.cfg;
+      const ranked = v.players.filter((q) => !q.isDealer).sort((a, b) => b.chips - a.chips);
+      const myRank = ranked.findIndex((q) => q.id === v.me.id);
+      let level = t.betLevel;
+      if (myRank === ranked.length - 1) level += 0.2; // trailing: push
+      if (myRank === 0) level -= 0.15; // leading: protect
+      level = Math.max(0, Math.min(1, level));
+      const raw = minBet + (maxBet - minBet) * level;
+      return Math.round(raw / 25) * 25;
+    },
+
+    bloody(v) {
+      const e = v.me.ev;
+      if (type === 'vengeful' && e.total <= 12 && v.rng.chance(0.5)) return 'forfeit';
+      return 'raise';
+    },
+
+    joker(v) {
+      return v.rng.chance(t.jokerTable) ? 'table' : 'self';
+    },
+
+    hidden(v) {
+      if (!v.me.sinReady) return null;
+      const deadline = v.round >= v.cfg.sinRerollRound ? v.rounds : v.cfg.sinRerollRound - 1; // unused sins get replaced / game ends
+      if (!(v.round >= deadline - 1) && !v.rng.chance(t.sinRate)) return null;
+      const e = v.me.ev;
+      const targets = rivals(v);
+      switch (v.me.sin) {
+        case 'lust': {
+          if (!targets.length) return null;
+          const tgt = v.rng.chance(0.6) ? leader(targets) : v.rng.pick(targets);
+          return { use: true, target: tgt.id };
+        }
+        case 'envy': {
+          if (!targets.length || e.total > 12) return null;
+          return { use: true, target: v.rng.pick(targets).id };
+        }
+        case 'wrath': {
+          if (!targets.length || e.total < (type === 'bold' ? 16 : 18)) return null;
+          const tgt = targets.slice().sort((a, b) => b.bet - a.bet)[0];
+          return { use: true, target: tgt.id };
+        }
+        case 'sloth':
+          return e.total <= 14 ? { use: true } : null; // free fold: bin a bad hand
+        case 'greed':
+          return e.total >= 17 ? { use: true } : null; // only worth it behind a strong hand
+        default:
+          return null;
+      }
+    },
+
+    slothCounter(v) {
+      return true; // Tembellik refunds the bet: always a free way out of a duel
+    },
+
+    // Kibir is declared before the bet: a late, desperate swing for whoever is behind
+    pride(v) {
+      const deadline = v.round >= v.cfg.sinRerollRound ? v.rounds : v.cfg.sinRerollRound - 1;
+      if (v.round < deadline - 2) return false;
+      const ranked = v.players.filter((q) => !q.isDealer).sort((a, b) => b.chips - a.chips);
+      const myRank = ranked.findIndex((q) => q.id === v.me.id);
+      if (myRank < ranked.length - 2) return false;
+      return v.rng.chance(type === 'bold' ? 0.8 : 0.5);
+    },
+
+    // Oburluk: take the candidate that gets closest to the limit without busting
+    pickCard(v) {
+      const cards = v.me.cards.filter((c) => c.kind !== 'hidden');
+      const limit = v.me.ev.limit;
+      const adj = Math.max(0, evaluate({ cards, adj: 0, limit }).total - v.me.ev.total);
+      let best = 0;
+      let bestScore = -Infinity;
+      v.candidates.forEach((c, i) => {
+        const e = evaluate({ cards: [...cards, c], adj, limit });
+        const sc = e.bust ? -100 + e.total : e.total;
+        if (sc > bestScore) { bestScore = sc; best = i; }
+      });
+      return best;
+    },
+
+    act(v) {
+      const e = v.me.ev;
+      const d = v.dealerUpValue;
+      const limit = e.limit;
+      // a Kibir player cannot see one of its cards: assume it is worth about 7
+      const total = v.me.pride ? e.total + 7 : e.total;
+      const cards = v.me.cards;
+      const val = (c) => (c.rank === 'A' ? 11 : ['J', 'Q', 'K'].includes(c.rank) ? 10 : Number(c.rank));
+
+      if (v.canSplit) {
+        const pair = cards[0].rank === cards[1].rank;
+        if (pair && (cards[0].rank === 'A' || cards[0].rank === '8')) return 'split';
+        // Altın kız lets any two cards split: a poor 12-16 gets two fresh starts
+        if (!pair && !e.soft && e.total >= 12 && e.total <= 16 && v.rng.chance(0.5)) return 'split';
+      }
+      if (v.canJack && !e.soft && e.total <= 13) {
+        const jackIdx = cards.findIndex((c) => c.kind === 'golden_jack');
+        const other = cards[jackIdx === 0 ? 1 : 0];
+        if (other && val(other) <= 6) return 'jack'; // swap out a small neighbour for a random card
+      }
+      if (v.canGluttony && !e.soft && e.total >= 12 && e.total <= 16 && d >= 7) return 'gluttony';
+      if (v.canDouble && !e.soft && limit === 21) {
+        if (e.total === 11) return 'double';
+        if (e.total === 10 && d <= 9) return 'double';
+        if (type === 'bold' && e.total === 9 && d <= 6) return 'double';
+      }
+      if (e.soft && !v.me.pride) {
+        if (e.total <= 17) return 'hit';
+        if (e.total === 18 && d >= 9) return 'hit';
+        return 'stand';
+      }
+      if (total <= 11) return 'hit';
+      if (total >= 17) return limit === 22 && total === 17 && d >= 9 ? 'hit' : 'stand';
+      return d <= t.standVs ? 'stand' : 'hit';
+    },
+
+    cheat(v) {
+      // the dealer sees own two cards; cheating only helps a hand that must still draw.
+      // A cheat that was just used is locked (v.available), so the dealer alternates.
+      const e = v.me.ev;
+      if (e.total >= 17) return false;
+      if (!v.rng.chance(t.cheatRate)) return false;
+      const up = v.dealerUpValue; // the dealer's face-up card
+      const prefer =
+        t.cheatKind === 'peek' ? ['peek', 'artist'] : t.cheatKind === 'artist' ? ['artist', 'peek'] : up >= 7 ? ['artist', 'peek'] : ['peek', 'artist'];
+      for (const k of prefer) {
+        if (!v.available.includes(k)) continue;
+        if (k === 'artist' && up < 7) continue; // a face card only helps behind a 7+
+        return k;
+      }
+      return false;
+    },
+
+    accuse(v) {
+      return v.rng.chance(v.hint ? t.accuseOnHint : t.paranoia);
+    },
+
+    stab(v, candidates) {
+      const list = v.players.filter((q) => candidates.includes(q.id));
+      if (t.stab === 'revenge' && v.me.lastStabbedBy != null && candidates.includes(v.me.lastStabbedBy)) {
+        return v.me.lastStabbedBy;
+      }
+      return leader(list).id;
+    },
+  };
+}
+
+
+</script>
+<script>
+(() => {
+'use strict';
+
+// ---------- texts ----------
+const SIN = {
+  lust:  { name: 'Şehvet',     desc: 'Seçtiğin rakibe rastgele bir kupa (♥) kart verirsin. Eline göre ona yarar ya da onu batırır.', needsTarget: true },
+  sloth: { name: 'Tembellik',  desc: 'Bu eli pas geçersin ve bahsin tamamen iade edilir (ceza yok). Öfke düellosuna karşı da kullanılabilir.', needsTarget: false, sub: 'Bu eli oynamadan pas geç; bahsin iade edilir.' },
+  wrath: { name: 'Öfke',       desc: 'Bir rakiple düelloya girersin: sadece birbirinize karşı oynarsınız, kazanan kaybedenin bahsini alır.', needsTarget: true },
+  envy:  { name: 'Kıskançlık', desc: 'Bir rakibin kartlarından rastgele birini kopyalarsın. Hangisinin geldiğini bilemezsin.', needsTarget: true },
+  greed: { name: 'Açgözlülük', desc: 'Bu el kazanırsan bahsinin %40\'ı kadar fazla alırsın, kaybedersen %25 fazla ödersin.', needsTarget: false, sub: 'Kazancın +%40, kaybın +%25 olur.' },
+  gluttony: { name: 'Oburluk', desc: 'Kendi sıranda 3 rastgele karttan birini seçip onu çekersin. O round double yapamazsın.', needsTarget: false, inPlay: true },
+  pride: { name: 'Kibir',      desc: 'Bahisten önce ilan edilir: bahsin maksimum olur, kartlarından biri sana kapalı kalır, double/split yok. Sadece blackjack ile 5 kat kazanırsın, başka her sonuçta bahsini kaybedersin. O round bıçak sana saplanamaz.', needsTarget: false, beforeBet: true },
+};
+const CHEAT = {
+  peek:   { name: 'Dikiz',      desc: 'Sıradaki kartı görürsün; seni batıracaksa yakarsın. Neredeyse fark edilmez.' },
+  artist: { name: 'Sanatsever', desc: 'Kapalı kartın yüzlü kart olur. Açık kartın 7 ve üstüyse çok güçlü, küçükse seni batırabilir.' },
+};
+const KIND_TAG = { golden_king: 'ALTIN', golden_queen: 'ALTIN', golden_jack: 'ALTIN', bloody: 'KANLI', picture_ace: 'RESİMLİ', green_king: 'ZEHİR', blue_queen: 'AĞLAYAN', purple_jack: 'SAVAŞÇI' };
+const ACT_TXT = { hit: 'kart çekti', stand: 'durdu', double: 'double yaptı', bust: 'battı', split: 'eli böldü (split)', jack: 'Altın vale ile komşu kartı değiştirdi', gluttony: 'Oburluk ile seçerek kart çekti' };
+const STYLE = { steady: 'dengeli', bold: 'cesur', vengeful: 'kinci' };
+const SUITS_RED = new Set(['♥', '♦']);
+const PHASE_RANK = { bets: 0, dealt: 1, open: 2, dealer: 3, payout: 4 };
+
+const KNIFE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.7 3.3c-3.7.6-8.8 3.6-12.2 7.9L5 14.7 3 20.9l6.2-2L12.8 15c4.3-3.4 7.3-8.5 7.9-11.7z"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- state ----------
+const ui = { game: null, gen: 0, phase: 'bets', pending: null, prompt: null, log: [], acting: null, started: false, over: false, banner: '' };
+const NAMES = [
+  { name: 'Sen', type: 'human' },
+  { name: 'Ada', type: 'steady' },
+  { name: 'Boran', type: 'bold' },
+  { name: 'Cem', type: 'vengeful' },
+  { name: 'Deniz', type: 'steady' },
+];
+
+function speed() { return $('fast').checked ? 0.25 : 1; }
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms * speed())); }
+const nm = (id) => ui.game.players[id].name;
+
+// ---------- prompts ----------
+function ask(spec) {
+  return new Promise((resolve, reject) => {
+    ui.pending = { reject };
+    ui.prompt = { spec, resolve };
+    renderPrompt();
+    renderSeats();
+    const el = $('prompt');
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+function answer(value) {
+  const p = ui.prompt;
+  if (!p) return;
+  ui.prompt = null;
+  ui.pending = null;
+  renderPrompt();
+  p.resolve(value);
+}
+function renderPrompt() {
+  const el = $('prompt');
+  const p = ui.prompt;
+  if (!p) { el.hidden = true; el.innerHTML = ''; return; }
+  const s = p.spec;
+  let h = `<h2>${esc(s.title)}</h2>`;
+  if (s.text) h += `<p class="text">${s.text}</p>`;
+  if (s.note) h += `<p class="note">${s.note}</p>`;
+  if (s.slider) {
+    const sl = s.slider;
+    h += `<div class="slider"><input id="betRange" type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.value}" aria-label="Bahis"><output id="betOut">${sl.value}</output></div>`;
+    h += `<div class="presets">${sl.presets.map((v) => `<button type="button" data-preset="${v}">${v}</button>`).join('')}</div>`;
+    h += `<div class="choices"><button type="button" class="choice primary" data-slider="1"><span class="l">Bahis yap</span></button></div>`;
+  } else {
+    h += '<div class="choices">' + s.choices.map((c, i) => `<button type="button" class="choice ${c.tone || ''}" data-i="${i}" ${c.disabled ? 'disabled' : ''}><span class="l">${esc(c.label)}</span>${c.sub ? `<span class="s">${esc(c.sub)}</span>` : ''}</button>`).join('') + '</div>';
+  }
+  el.innerHTML = h;
+  el.hidden = false;
+  const range = $('betRange');
+  if (range) range.addEventListener('input', () => { $('betOut').textContent = range.value; });
+}
+$('prompt').addEventListener('click', (e) => {
+  const p = ui.prompt;
+  if (!p) return;
+  const pre = e.target.closest('[data-preset]');
+  if (pre) { const r = $('betRange'); r.value = pre.dataset.preset; $('betOut').textContent = r.value; return; }
+  if (e.target.closest('[data-slider]')) { answer(Number($('betRange').value)); return; }
+  const b = e.target.closest('[data-i]');
+  if (b && !b.disabled) answer(p.spec.choices[Number(b.dataset.i)].value);
+});
+
+// ---------- cards & seats ----------
+function cardHtml(c, { down = false, lg = false } = {}) {
+  if (down) return `<span class="card back ${lg ? 'lg' : ''}" aria-label="kapalı kart"></span>`;
+  if (c.kind === 'hidden') return `<span class="card hidden ${lg ? 'lg' : ''}" aria-label="sana kapalı kart"><b>?</b></span>`;
+  const tag = KIND_TAG[c.kind] || '';
+  const cls = ['card', SUITS_RED.has(c.suit) ? 'red' : '', c.kind !== 'normal' ? c.kind : '', lg ? 'lg' : ''].join(' ');
+  return `<span class="${cls}"><b>${esc(c.rank)}</b><i>${c.suit}</i>${tag ? `<em>${tag}</em>` : ''}</span>`;
+}
+
+function cardsFor(p) {
+  const g = ui.game;
+  if (ui.phase === 'bets' || !p.hand) return [];
+  const rank = PHASE_RANK[ui.phase];
+  const isDealer = p.id === g.dealerId;
+  const out = [];
+  const lists = p.hand2 ? [p.hand.cards, p.hand2.cards] : [p.hand.cards];
+  lists.forEach((cards, hi) => {
+    if (hi) out.push({ sep: true });
+    cards.forEach((c, i) => {
+      let down = true;
+      if (p.id === 0) down = false;
+      else if (isDealer) down = i === 0 ? rank < PHASE_RANK.open : i === 1 ? rank < PHASE_RANK.dealer : false;
+      else down = rank < PHASE_RANK.open;
+      if (p.id === 0 && p.pride && hi === 0 && i === p.prideHide) return out.push({ c: { rank: '?', suit: '?', kind: 'hidden' }, down: false });
+      out.push({ c, down });
+    });
+  });
+  return out;
+}
+function handHtml(p, lg) {
+  return cardsFor(p).map((x) => x.sep ? '<span class="sep"></span>' : cardHtml(x.c, { down: x.down, lg })).join('');
+}
+
+function statusBadges(p) {
+  const g = ui.game;
+  const out = [];
+  if (p.id === g.dealerId) out.push(`<span class="badge dealer">${KNIFE_SVG}KRUPİYE</span>`);
+  const rank = PHASE_RANK[ui.phase];
+  if (p.id !== g.dealerId && ui.phase !== 'bets') {
+    if (p.status === 'forfeit') out.push('<span class="badge bad">Teslim</span>');
+    if (p.status === 'fold') out.push('<span class="badge bad">Pas</span>');
+    if (p.duelWith != null) out.push(`<span class="badge gold">Düello: ${esc(nm(p.duelWith))}</span>`);
+    const visible = p.id === 0 || rank >= PHASE_RANK.open;
+    if (visible && p.hand && p.status === 'bust') out.push('<span class="badge bad">Battı</span>');
+    if (visible && p.hand && p.status === 'stand') {
+      const ev = evaluate(p.hand);
+      if (ev.natural) out.push('<span class="badge gold">Blackjack</span>');
+      else if (ev.total === 21 && rank >= PHASE_RANK.open) out.push('<span class="badge good">21</span>');
+      else out.push('<span class="badge">Durdu</span>');
+    }
+    if (p.doubled) out.push('<span class="badge">Double</span>');
+    if (p.pride) out.push('<span class="badge gold">Kibir</span>');
+    if (p.hand2) out.push('<span class="badge">Split</span>');
+  }
+  return out.join('');
+}
+
+function totalText(p) {
+  const g = ui.game;
+  if (!p.hand || !p.hand.cards.length || ui.phase === 'bets') return '';
+  const rank = PHASE_RANK[ui.phase];
+  const isDealer = p.id === g.dealerId;
+  if (p.id !== 0) {
+    if (isDealer) {
+      if (rank < PHASE_RANK.dealer) return `<span class="total">Açık kart: <b>${rankVal(p.hand.cards[0])}</b></span>`;
+    } else if (rank < PHASE_RANK.open) return '';
+  }
+  const one = (h) => {
+    const ev = p.id === 0 && p.pride && h === p.hand ? g.ownerEval(p, h) : evaluate(h);
+    const adj = h.adj ? ` <span title="Joker etkisi">(Joker −${h.adj})</span>` : '';
+    const lim = h.limit === 22 ? ' <span title="Joker: batma sınırı 22">(sınır 22)</span>' : '';
+    const hid = p.id === 0 && p.pride && h === p.hand ? ' <span title="Kibir: bir kartın sana kapalı">(gizli kart hariç)</span>' : '';
+    return `<b>${ev.bust ? 'Battı ' : ''}${ev.total}</b>${ev.soft ? ' soft' : ''}${adj}${lim}${hid}`;
+  };
+  if (p.hand2) return `<span class="total">Eller: ${one(p.hand)} · ${one(p.hand2)}</span>`;
+  return `<span class="total">Toplam: ${one(p.hand)}</span>`;
+}
+function rankVal(c) { return c.rank === 'A' ? 11 : ['J', 'Q', 'K'].includes(c.rank) ? 10 : Number(c.rank); }
+
+function deltaHtml(p) {
+  if (ui.phase !== 'payout' || !p.lastDelta) return '';
+  return `<span class="delta ${p.lastDelta > 0 ? 'up' : 'down'}">${p.lastDelta > 0 ? '+' : '−'}${Math.abs(p.lastDelta)}</span>`;
+}
+
+function seatHtml(p) {
+  const g = ui.game;
+  const isDealer = p.id === g.dealerId;
+  const cards = handHtml(p, false);
+  const bet = isDealer || ui.phase === 'bets' ? '' : `Bahis <b>${p.bet}</b>`;
+  const type = NAMES[p.id].type;
+  return `<article class="seat ${isDealer ? 'is-dealer' : ''} ${ui.acting === p.id ? 'acting' : ''}" aria-label="${esc(p.name)}">
+    <div class="seat-head"><span class="seat-name">${esc(p.name)}</span><span class="seat-style">${STYLE[type] || ''}</span></div>
+    <div class="seat-money"><span class="chips">${p.chips}</span><span>${bet} ${deltaHtml(p)}</span></div>
+    <div class="badge-row">${statusBadges(p)}</div>
+    <div class="hand">${cards}</div>
+    ${totalText(p)}
+  </article>`;
+}
+
+function renderSeats() {
+  const g = ui.game;
+  if (!g) return;
+  $('seats').innerHTML = g.players.filter((p) => p.id !== 0).map(seatHtml).join('');
+  $('roundLabel').innerHTML = `Round <strong>${Math.max(1, g.round)}/${g.cfg.rounds}</strong>`;
+  $('banner').innerHTML = `${KNIFE_SVG}<span>${ui.banner}</span>`;
+  renderMe();
+}
+
+function renderMe() {
+  const g = ui.game;
+  const p = g.players[0];
+  const isDealer = g.dealerId === 0;
+  const cards = handHtml(p, true);
+  const ready = Number.isFinite(p.sinReadyRound) && g.round >= p.sinReadyRound;
+  const spentTxt = !p.sin ? `${g.cfg.sinChoiceRound}. roundda seçilecek` : 'kullanıldı';
+  const sin = p.sin ? SIN[p.sin] : null;
+  let sinBox = '';
+  if (isDealer) sinBox = '<div class="sin-card"><div class="t"><span>Krupiye günah kullanamaz</span></div><p>Tek silahın hile. Bir kez yakalanırsan çip ödersin.</p></div>';
+  else if (!p.sin) sinBox = `<div class="sin-card"><div class="t"><span>Günah yok</span><span class="wait">${g.cfg.sinChoiceRound}. roundda seçilecek</span></div><p>İlk iki round saf blackjack.</p></div>`;
+  else if (sin) sinBox = `<div class="sin-card"><div class="t"><span>${sin.name}</span><span class="${ready ? 'ready' : 'wait'}">${ready ? 'hazır' : spentTxt}</span></div><p>${sin.desc}</p></div>`;
+  $('me').className = `me ${isDealer ? 'is-dealer' : ''}`;
+  $('me').innerHTML = `<div class="col">
+      <div class="name">${esc(p.name)} ${isDealer ? `<span class="badge dealer">${KNIFE_SVG}KRUPİYE</span>` : ''}${statusBadges(p).replace(/<span class="badge dealer">.*?<\/span>/, '')}</div>
+      <div class="hand">${cards}</div>
+      ${totalText(p)}
+    </div>
+    <div class="col">
+      <div class="seat-money"><span class="chips">${p.chips}</span><span>${!isDealer && ui.phase !== 'bets' ? `Bahis <b>${p.bet}</b>` : ''} ${deltaHtml(p)}</span></div>
+      ${sinBox}
+    </div>`;
+}
+
+// ---------- log ----------
+function log(text, cls = '') {
+  ui.log.push({ text, cls });
+  if (ui.log.length > 120) ui.log.shift();
+  $('log').innerHTML = ui.log.map((l) => `<li class="${l.cls}">${esc(l.text)}</li>`).join('');
+}
+
+// ---------- the human player ----------
+const human = {
+  async chooseSin(options) {
+    return ask({
+      title: 'Günahını seç',
+      text: 'İki günahtan birini seç. Tek kullanımlıktır: bir kez kullanırsın. 13. roundda herkese rastgele yeni bir günah verilir (kullanılmamış olanın yerine geçer).',
+      choices: options.map((o) => ({ value: o, label: SIN[o].name, sub: SIN[o].desc })),
+    });
+  },
+  async pride(v) {
+    return ask({
+      title: 'Kibir: ilan edecek misin?',
+      text: 'Bahsin maksimum olur, kartlarından biri sana kapalı kalır, double/split yok. Sadece blackjack ile 5 kat kazanırsın; başka her sonuçta bahsini kaybedersin. O round bıçak sana saplanamaz.',
+      choices: [{ value: true, label: 'Kibri ilan et', tone: 'danger' }, { value: false, label: 'Normal oyna' }],
+    });
+  },
+  async pickCard(v) {
+    return ask({
+      title: 'Oburluk: kartını seç',
+      text: `Elin: <b>${esc(v.me.cards.map((c) => c.rank + c.suit).join(' '))}</b> (toplam ${v.me.ev.total}). Seçtiğin kart sıradaki kartın olur.`,
+      choices: v.candidates.map((c, i) => ({ value: i, label: c.rank + c.suit + (KIND_TAG[c.kind] ? ' · ' + KIND_TAG[c.kind].toLowerCase() : '') })),
+    });
+  },
+  async bet(v) {
+    const lo = Math.min(v.cfg.minBet, v.me.chips);
+    const hi = Math.min(v.cfg.maxBet, v.me.chips);
+    const mid = Math.max(lo, Math.min(hi, 100));
+    const presets = [...new Set([lo, mid, Math.round((lo + hi) / 2 / 5) * 5, hi])];
+    return ask({
+      title: 'Bahsini koy',
+      text: `Çipin: <b>${v.me.chips}</b>. Bahis ${lo}–${hi} arasında.`,
+      slider: { min: lo, max: hi, step: hi - lo >= 25 ? 5 : 1, value: mid, presets },
+    });
+  },
+  async bloody(v) {
+    const canRaise = v.me.freeBet || v.me.chips >= v.me.bet * 2;
+    return ask({
+      title: 'Kanlı kart!',
+      text: `Elinde bir Kanlı kart var. Bahsi en az ikiye katlamalısın (${v.me.bet} → ${v.me.bet * 2}) ya da teslim olup bu eli oynamadan bahsini kaybedersin. Kanlı kartla aynı değerde kart çekme şansın %10 artar.`,
+      choices: [
+        { value: 'raise', label: `Bahsi ikiye katla`, sub: canRaise ? `Yeni bahis: ${v.me.bet * 2}` : 'Yeterli çipin yok', disabled: !canRaise },
+        { value: 'forfeit', label: 'Teslim ol', sub: `${v.me.bet} çip kaybedersin`, tone: 'danger' },
+      ],
+    });
+  },
+  async joker(v) {
+    return ask({
+      title: 'Joker çektin',
+      text: 'Joker zorunlu kullanılır ve yerine normal bir kart gelir. Nasıl kullanacaksın?',
+      choices: [
+        { value: 'self', label: 'Kendine', sub: 'Bu round batma sınırın 22 olur.' },
+        { value: 'table', label: 'Masaya', sub: 'Krupiye dahil senden başka herkesin elinden 1–5 puan (herkes için ayrı zar) düşer.' },
+      ],
+    });
+  },
+  async hidden(v) {
+    const sin = SIN[v.me.sin];
+    const hand = v.me.cards.map((c) => c.rank + c.suit).join(' ');
+    if (sin.inPlay || sin.beforeBet) return null;
+    const base = { title: `Gizli aşama: ${sin.name}`, text: `Elin: <b>${esc(hand)}</b> (toplam ${v.me.ev.total}). ${sin.desc}` };
+    const targets = v.players.filter((q) => !q.isDealer && q.id !== 0 && q.status === 'playing' && !q.untouchable);
+    if (!sin.needsTarget) {
+      const r = await ask({ ...base, choices: [{ value: true, label: 'Kullan', sub: sin.sub, tone: sin.tone }, { value: false, label: 'Kullanma' }] });
+      return r ? { use: true } : null;
+    }
+    if (!targets.length) return null;
+    const r = await ask({ ...base, choices: [{ value: true, label: 'Kullan' }, { value: false, label: 'Kullanma' }] });
+    if (!r) return null;
+    const t = await ask({
+      title: `${sin.name}: hedefini seç`,
+      text: 'Hedefin kartlarını henüz göremiyorsun.',
+      choices: targets.map((q) => ({ value: q.id, label: nm(q.id), sub: `${q.chips} çip · bahis ${q.bet}` })),
+    });
+    return { use: true, target: t };
+  },
+  async slothCounter(v) {
+    return ask({
+      title: 'Düello teklifi',
+      text: `${esc(nm(v.threatBy))} sana Öfke ile düello açtı. Tembellik ile reddedebilirsin: eli pas geçersin, bahsin iade edilir.`,
+      choices: [{ value: true, label: 'Tembellik ile reddet' }, { value: false, label: 'Düelloyu kabul et', sub: 'Sadece birbirinize karşı oynarsınız.' }],
+    });
+  },
+  async act(v) {
+    ui.acting = 0;
+    renderSeats();
+    const e = v.me.ev;
+    const r = await ask({
+      title: 'Sıra sende',
+      text: `${v.me.split ? 'Bölünmüş el. ' : ''}Toplamın <b>${e.total}</b>${e.soft ? ' (soft)' : ''}${v.me.ev.limit === 22 ? ' · sınırın 22' : ''}. Krupiyenin açık kartı: <b>${v.dealerUpValue}</b>.`,
+      choices: [
+        { value: 'hit', label: 'Kart çek' },
+        { value: 'stand', label: 'Dur' },
+        { value: 'double', label: 'Double', sub: 'Bahsi ikiye katla, tek kart çek.', disabled: !v.canDouble },
+        ...(v.canSplit ? [{ value: 'split', label: 'Split', sub: 'Eli ikiye böl, ikinci el için ayrı bahis koy (çiftte ya da Altın kız ile).' }] : []),
+        ...(v.canJack ? [{ value: 'jack', label: 'Altın vale: komşu kartı değiştir', sub: 'Yanındaki kart rastgele biriyle değişir. Bir kez.' }] : []),
+        ...(v.canGluttony ? [{ value: 'gluttony', label: 'Oburluk: 3 karttan seç', sub: 'Bu round double yapamazsın.' }] : []),
+      ],
+    });
+    ui.acting = null;
+    return r;
+  },
+  async cheat(v) {
+    const e = v.me.ev;
+    const hand = v.me.cards.map((c) => c.rank + c.suit).join(' ');
+    return ask({
+      title: 'Krupiye: hile yapacak mısın?',
+      text: `Elin: <b>${esc(hand)}</b> (toplam ${e.total}). Round başına tek hile; kullandığın hile, diğerini kullanana kadar kilitli. Yakalanırsan ${v.cfg.cheat.catchPenalty} çip ödersin.`,
+      note: 'Oyunculardan bazıları ipucu görür, hile hiç yapılmasa bile sahte ipucu alabilirler.',
+      choices: [
+        { value: false, label: 'Hile yapma' },
+        ...Object.keys(CHEAT).filter((k) => !v.available || v.available.includes(k)).map((k) => ({ value: k, label: CHEAT[k].name, sub: CHEAT[k].desc, tone: 'danger' })),
+      ],
+    });
+  },
+  async accuse(v) {
+    return ask({
+      title: 'Krupiyeyi suçlayacak mısın?',
+      text: v.hint
+        ? 'Krupiyenin elinde bir şeyler döndüğünü fark ettin (özel ipucu). Yanlış alarm da olabilir.'
+        : 'Özel bir ipucu görmedin. Yine de şüpheleniyorsan suçlayabilirsin.',
+      note: `Doğru suçlama: +${v.cfg.cheat.catchPenalty} çip. Yanlış suçlama: −${v.cfg.cheat.wrongAccusePenalty} çip.`,
+      choices: [{ value: false, label: 'Geç' }, { value: true, label: 'Suçla', tone: 'danger' }],
+    });
+  },
+  async stab(v, ids) {
+    const titles = {
+      player21: ['21 yaptın: bıçak senin', 'Bıçağı bir rakibin önüne saplamak zorundasın. O kişi yeni krupiye olur.'],
+      dealer21: ['Krupiye olarak 21 yaptın', 'Koltuktan kurtulmak için bıçağı bir oyuncuya sapla. O yeni krupiye olur.'],
+      corrupt: ['Yozlaştın', 'Üst üste yakalanmadan hile yaptın. Koltuktan kurtulmak için bıçağı bir oyuncuya sapla.'],
+    }[v.kind];
+    return ask({
+      title: titles[0],
+      text: titles[1],
+      choices: ids.map((id) => {
+        const q = v.players.find((x) => x.id === id);
+        return { value: id, label: nm(id), sub: `${q.chips} çip`, tone: 'danger' };
+      }),
+    });
+  },
+};
+
+// ---------- event handling ----------
+const DELAY = { sin_reroll: 250, pride: 700, greed: 700, green_lost: 700, blue_lost: 700, purple_block: 700, split_second: 600, bets: 350, dealt: 700, open: 800, action: 750, dealer_reveal: 900, dealer_draw: 800, payout: 300, stab: 900, joker: 800, bloody: 600, duel: 700, lust: 800, envy: 800, sloth: 700, sloth_counter: 800, accuse_ok: 900, accuse_wrong: 900, duel_result: 800, first_dealer: 400, round_start: 300 };
+
+async function onEvent(e, g) {
+  const myGen = ui.gen;
+  const bet = g.cfg.cheat;
+  switch (e.type) {
+    case 'first_dealer':
+      log(`İlk krupiye: ${nm(e.dealer)} (en düşük kartı çekti)`, 'key');
+      ui.banner = `İlk krupiye ${esc(nm(e.dealer))}. Krupiyelik bir ceza: bıçağı yiyen koltuğa oturur.`;
+      break;
+    case 'round_start':
+      ui.phase = 'bets';
+      ui.acting = null;
+      for (const p of g.players) p.lastDelta = 0;
+      log(`Round ${g.round}/${g.cfg.rounds} · Krupiye: ${nm(e.dealer)}`, 'round');
+      ui.banner = `Round ${g.round}. Krupiye <b>${esc(nm(e.dealer))}</b>. Bahisler alınıyor.`;
+      break;
+    case 'bets':
+      ui.phase = 'dealt';
+      ui.banner = 'Kartlar dağıtıldı. Gizli aşama: herkes kartları görmeden karar veriyor.';
+      break;
+    case 'dealt':
+      ui.banner = 'Gizli aşama: Joker, Kanlı kart ve gizli günahlar kartlar açılmadan kullanılır.';
+      break;
+    case 'joker':
+      log(`${nm(e.by)}: Joker (${e.mode === 'self' ? 'kendine, batma sınırı 22' : 'masaya, herkesin elinden puan düştü'})`, 'key');
+      break;
+    case 'bloody':
+      log(`${nm(e.by)}: Kanlı kart, ${e.choice === 'raise' ? 'bahsi ikiye katladı' : 'teslim oldu'}`, 'key');
+      break;
+    case 'sin_reroll':
+      log(`13. round: ${nm(e.id)} yeni günahını aldı${e.id === 0 ? ': ' + SIN[e.sin].name : ''}`, 'key');
+      if (e.id === 0) ui.banner = `Yeni günahın: <b>${SIN[e.sin].name}</b>. Tek kullanımlık.`;
+      break;
+    case 'pride':
+      log(`Kibir: ${nm(e.by)} maksimum bahisle ilan etti (bıçak sana saplanamaz)`, 'key');
+      break;
+    case 'greed':
+      log(`Açgözlülük: ${nm(e.by)} bu eli açgözlü oynuyor`, 'key');
+      break;
+    case 'green_lost':
+      log(`Yeşil papaz: ${nm(e.id)} kart çekince kartı yok oldu`, 'key');
+      break;
+    case 'blue_lost':
+      log(`Mavi kız: ${nm(e.id)} elinde başka 10'luk kart gelince kayboldu`, 'key');
+      break;
+    case 'purple_block':
+      log(`Mor vale: ${nm(e.id)} elinde gelen 10'luk kart yok edildi`, 'key');
+      break;
+    case 'split_second':
+      log(`${nm(e.id)} ikinci elini oynuyor`);
+      break;
+    case 'duel':
+      log(`Öfke: ${nm(e.a)} ile ${nm(e.b)} düelloya girdi`, 'key');
+      break;
+    case 'sloth_counter':
+      log(`Tembellik: ${nm(e.by)}, ${nm(e.against)} adlı oyuncunun düellosunu reddetti (eli pas)`, 'key');
+      break;
+    case 'sloth':
+      log(`Tembellik: ${nm(e.by)} eli pas geçti`, 'key');
+      break;
+    case 'lust':
+      log(`Şehvet: ${nm(e.by)} → ${nm(e.target)} (rastgele ♥ kart)`, 'key');
+      break;
+    case 'envy':
+      log(`Kıskançlık: ${nm(e.by)} → ${nm(e.target)} (kart kopyaladı)`, 'key');
+      break;
+    case 'open':
+      ui.phase = 'open';
+      ui.banner = 'Kartlar açıldı. Krupiyenin solundan başlayarak oynanıyor.';
+      log('Kartlar açıldı');
+      break;
+    case 'action':
+      log(`${nm(e.id)}: ${ACT_TXT[e.act]}`);
+      ui.banner = `${esc(nm(e.id))}: ${ACT_TXT[e.act]}.`;
+      break;
+    case 'dealer_reveal':
+      ui.phase = 'dealer';
+      ui.acting = null;
+      ui.banner = `Krupiye ${esc(nm(e.dealer))} kapalı kartını açıyor.`;
+      log('Krupiye kartlarını açtı');
+      break;
+    case 'dealer_draw':
+      ui.banner = 'Krupiye kart çekti.';
+      break;
+    case 'accuse_ok':
+      log(`${nm(e.by)} krupiyeyi yakaladı: +${bet.catchPenalty}, krupiye −${bet.catchPenalty}`, 'key');
+      ui.banner = `${esc(nm(e.by))} krupiyeyi hile yaparken yakaladı!`;
+      break;
+    case 'accuse_wrong':
+      log(`${nm(e.by)} haksız suçladı: −${bet.wrongAccusePenalty}`, 'key');
+      ui.banner = `${esc(nm(e.by))} krupiyeyi suçladı ama krupiye temizdi.`;
+      break;
+    case 'duel_result':
+      log(`Düello: ${nm(e.winner)} kazandı, ${nm(e.loser)}'in bahsini aldı (+${e.amount})`, 'key');
+      break;
+    case 'payout': {
+      ui.phase = 'payout';
+      const parts = g.players.filter((p) => p.id !== g.dealerId).map((p) => `${p.name} ${p.lastDelta > 0 ? '+' : p.lastDelta < 0 ? '−' : ''}${Math.abs(p.lastDelta)}`);
+      log('Sonuç: ' + parts.join(' · '));
+      ui.banner = 'Ödemeler yapıldı.';
+      break;
+    }
+    case 'stab': {
+      const why = { player21: '21 yaptı', dealer21: 'krupiye olarak 21 yaptı', corrupt: 'yozlaşıp kaçtı' }[e.kind];
+      log(`BIÇAK: ${nm(e.from)} (${why}) → ${nm(e.to)} yeni krupiye`, 'key');
+      ui.banner = `<b>${esc(nm(e.from))}</b> bıçağı <b>${esc(nm(e.to))}</b> önüne sapladı. Yeni krupiye: ${esc(nm(e.to))}.`;
+      break;
+    }
+    case 'round_end':
+      renderSeats();
+      await roundEnd(g);
+      break;
+    case 'game_end':
+      ui.over = true;
+      break;
+  }
+  renderSeats();
+  if (ui.gen !== myGen) throw new Error('aborted');
+  const d = DELAY[e.type];
+  if (d && e.type !== 'round_end') await sleep(d);
+}
+
+async function roundEnd(g) {
+  const me = g.players[0];
+  const last = g.round >= g.cfg.rounds;
+  const mine = me.lastDelta;
+  const stab = [...ui.log].reverse().find((l) => l.text.startsWith('BIÇAK'));
+  const text = `Bu round: <b>${mine > 0 ? '+' : mine < 0 ? '−' : ''}${Math.abs(mine)}</b> çip. Çipin: <b>${me.chips}</b>.` + (stab && !last ? `<br>${esc(stab.text.replace('BIÇAK: ', ''))}` : '') + (g.dealerId === 0 ? '<br>Krupiyesin: bıçaktan kurtulmak için 21 yapman ya da hile yapıp yakalanmaman gerek.' : '');
+  await ask({
+    title: last ? 'Son round bitti' : `Round ${g.round} bitti`,
+    text,
+    choices: [{ value: 1, label: last ? 'Sonuçları gör' : 'Sonraki round', tone: 'primary' }],
+  });
+}
+
+// ---------- game lifecycle ----------
+function newGame(config = {}) {
+  if (ui.pending) { try { ui.pending.reject(new Error('aborted')); } catch (_) {} }
+  ui.gen += 1;
+  const gen = ui.gen;
+  ui.prompt = null; ui.pending = null; ui.log = []; ui.over = false; ui.phase = 'bets'; ui.acting = null;
+  $('log').innerHTML = '';
+  $('modal').hidden = true;
+  renderPrompt();
+  const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  const players = NAMES.map((n) => ({ name: n.name, bot: n.type === 'human' ? human : makeBot(n.type) }));
+  const game = new Game({ players, seed, onEvent, config });
+  ui.game = game;
+  ui.started = true;
+  renderSeats();
+  game.play().then((res) => {
+    if (ui.gen !== gen) return;
+    showResults(res);
+  }).catch((err) => {
+    if (String(err && err.message) !== 'aborted') { console.error(err); log('Hata: ' + err.message, 'key'); }
+  });
+}
+
+function showResults(res) {
+  const rank = res.ranking;
+  const myPos = rank.findIndex((r) => r.id === 0) + 1;
+  const best = rank[0].chips;
+  const headline = myPos === 1 ? 'Kazandın' : `${myPos}. oldun`;
+  $('modal').innerHTML = `<div class="sheet" role="dialog" aria-label="Sonuçlar">
+    <h2>${headline}</h2>
+    <p>15 round bitti. En çok çipi olan kazanır.</p>
+    <ol class="rank">${rank.map((r, i) => `<li class="${r.id === 0 ? 'me' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.name)}</span><span>${r.chips} çip${r.chips === best ? '' : ` (−${best - r.chips})`}</span></li>`).join('')}</ol>
+    <div class="actions"><button class="choice primary" id="again" type="button"><span class="l">Tekrar oyna</span></button><button class="linkbtn" id="closeRes" type="button">Masaya dön</button></div>
+  </div>`;
+  $('modal').hidden = false;
+  $('again').addEventListener('click', () => newGame());
+  $('closeRes').addEventListener('click', () => { $('modal').hidden = true; });
+}
+
+function showRules() {
+  const m = $('modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Kurallar">
+    <h2>Nasıl oynanır</h2>
+    <p>Beş kişilik blackjack: sen ve dört bot. 15 round sonunda en çok çipi olan kazanır. Herkes 1000 çip ile başlar, bahis 50–250. Çipin biterse her el bedava minimum bahis oynarsın; elenmezsin.</p>
+    <h3>Round akışı</h3>
+    <ul>
+      <li>Bahis, sonra kartlar kapalı dağıtılır. Sadece kendi kartını görürsün.</li>
+      <li><b>Gizli aşama:</b> Joker, Kanlı kart ve günahlar burada, kartlar açılmadan kullanılır.</li>
+      <li>Kartlar açılır, herkes herkesin elini görür. Krupiyenin solundan başlayarak kart çek / dur / double.</li>
+      <li>Krupiye hile yapabilir, oyuncular suçlayabilir. Sonra krupiye 17'ye kadar çeker (soft 17'de de çeker).</li>
+      <li>Ödeme: kazanırsan bahsin kadar, blackjack 3:2, beraberlikte bahis geri.</li>
+    </ul>
+    <h3>Bıçak ve krupiye koltuğu</h3>
+    <ul>
+      <li>Tam 21 yapan oyuncu bıçağı bir rakibin önüne <b>saplamak zorundadır</b>. O kişi yeni krupiye olur. Birden fazla 21 varsa en yüksek bahisli saplar.</li>
+      <li>Krupiyelik bir ceza: günah kullanamaz, özel kart çekemez, kârın sadece %30'unu alır, zararın %70'ini öder.</li>
+      <li>Krupiye 21 yaparsa ya da iki round üst üste yakalanmadan hile yaparsa (yozlaşırsa) bıçağı bir oyuncuya saplayıp koltuktan kurtulur.</li>
+    </ul>
+    <h3>Hile ve suçlama</h3>
+    <ul>
+      <li>Krupiye round başına bir hile yapabilir: <b>Dikiz</b> ya da <b>Sanatsever</b>. Bir hileyi kullanınca diğeri açılana kadar o kilitli kalır (koltuk el değiştirince kilit sıfırlanır).</li>
+      <li>Hile yapılınca rastgele bir oyuncuya özel ipucu gider. Hile yapılmasa da bazen sahte ipucu gelir.</li>
+      <li>Doğru suçlama +40, yanlış suçlama −40 çip.</li>
+    </ul>
+    <h3>Günahlar (tek kullanımlık)</h3>
+    <ul>${Object.values(SIN).map((s) => `<li><b>${s.name}:</b> ${s.desc}</li>`).join('')}</ul>
+    <p style="margin-top:8px">Günahlar 3. roundda başlar: iki rastgele günahtan birini seçersin ve bir kez kullanırsın. 13. roundda herkese yeni bir rastgele günah verilir, kullanılmamış olan boşa gider. Krupiyeyken günah kullanılamaz ama kaybolmaz. Tembellik bahsini tamamen iade eder. Kibir bahisten önce, Oburluk kendi sırandayken, diğerleri gizli aşamada kullanılır.</p>
+    <h3>Özel kartlar (nadir)</h3>
+    <ul>
+      <li><b>Kanlı kart:</b> bahsi en az iki katına çıkar ya da teslim ol.</li>
+      <li><b>Joker:</b> ilk dağıtımda gelir, zorunlu kullanılır. Kendine: batma sınırı 22. Masaya: diğer herkesin (krupiye dahil) elinden 1–5 puan düşer.</li>
+      <li><b>Resimli As:</b> 1, 10 ya da 11 sayılır.</li>
+      <li><b>Altın papaz:</b> double ile kazanırsan kazancın iki katı.</li>
+      <li><b>Altın kız:</b> çift olmasa da split yapabilirsin.</li>
+      <li><b>Altın vale:</b> ilk iki kartta, yanındaki kartı bir kez rastgele biriyle değiştirirsin.</li>
+      <li><b>Yeşil (zehirli) papaz:</b> kart çekersen (çekme ya da Oburluk) kaybolur.</li>
+      <li><b>Mavi (ağlayan) kız:</b> eline başka bir 10'luk kart gelirse kaybolur.</li>
+      <li><b>Mor (savaşçı) vale:</b> eline gelen 10'luk kartı yok eder.</li>
+      <li>Renkli kartların etkisi ilk dağıtımdan sonra çekilen kartlarda işler.</li>
+      <li><b>Split:</b> çift (ya da Altın kız) ile eli ikiye bölersin, ikinci eline eşit bahis konur. Split elde blackjack sayılmaz; split sonrası double ve tekrar split yok.</li>
+    </ul>
+    <div class="actions"><button class="choice primary" id="closeRules" type="button"><span class="l">Tamam</span></button></div>
+  </div>`;
+  m.hidden = false;
+  $('closeRules').addEventListener('click', () => { m.hidden = true; if (!ui.started) showIntro(); });
+}
+
+function showIntro() {
+  const m = $('modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Başla">
+    <h2>Knife 21</h2>
+    <p>21 yapan bıçağı bir rakibin önüne saplar, o kişi krupiye olur. Krupiyelik herkesin kaçındığı koltuk. Sen ve dört bot, 15 round.</p>
+    <div class="actions"><button class="choice primary" id="go" type="button"><span class="l">Oyuna başla</span></button><button class="linkbtn" id="introRules" type="button">Kurallar</button></div>
+  </div>`;
+  m.hidden = false;
+  $('go').addEventListener('click', () => newGame());
+  $('introRules').addEventListener('click', showRules);
+}
+
+$('rulesBtn').addEventListener('click', showRules);
+ui.banner = 'Hazır olduğunda oyuna başla.';
+$('banner').innerHTML = `${KNIFE_SVG}<span>${ui.banner}</span>`;
+showIntro();
+window.__knife = { ui, newGame };
+})();
+</script>

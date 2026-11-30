@@ -1,0 +1,10 @@
+{
+  "name": "knife21",
+  "version": "0.1.0",
+  "description": "Knife 21 - multiplayer blackjack where 21 stabs a rival into the dealer seat (rule engine + balance simulator)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sim": "node src/sim.js"
+  }
+}

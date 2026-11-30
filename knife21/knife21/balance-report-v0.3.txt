@@ -1,0 +1,42 @@
+
+=== 6000 games, 5 players, bots: steady, bold, vengeful, steady, bold ===
+
+Win rate by seat (fair = 20.0%)
+  seat 1 (steady): 18.9%   avg final chips 774
+  seat 2 (bold): 23.4%   avg final chips 738
+  seat 3 (vengeful): 14.7%   avg final chips 732
+  seat 4 (steady): 18.9%   avg final chips 769
+  seat 5 (bold): 24.0%   avg final chips 745
+
+Dealer seat vs player seat (avg chip change per round)
+  as dealer: -40.0   as player: -11.5   (dealer should be <= player; "avoided" seat)
+  avg dealer stint: 1.87 rounds
+
+Knife / dealer seat
+  rounds where the dealer seat changed: 46.9%  (player21 38.3%, dealer21 8.2%, corrupt 0.4%)
+  rounds with no escape (dealer stuck): 53.1%
+
+Cheating
+  dealer cheats per round: 37.9%   caught when cheating: 52.5%
+  wrong accusations per round: 0.147   false hints per round: 0.092
+
+Sins (win share of players holding it vs fair 20.0%)
+  wrath  held   4360   win rate 21.9%   uses/game 0.99
+  lust   held   4247   win rate 19.0%   uses/game 1.37
+  greed  held   4288   win rate 19.7%   uses/game 1.02
+  gluttony held   4287   win rate 20.6%   uses/game 1.06
+  pride  held   4215   win rate 19.6%   uses/game 0.51
+  envy   held   4226   win rate 18.7%   uses/game 0.90
+  sloth  held   4377   win rate 20.4%   uses/game 1.16
+  duels/game 0.94   sloth counters/game 0.05
+
+Special cards per game (all players, 15 rounds)
+  joker 0.95 · altın papaz 1.16 · altın kız 0.83 · altın vale 0.83 · yeşil papaz 0.80 · mavi kız 0.80 · mor vale 0.82 · resimli as 1.22 · kanlı 2.39 (teslim 0.34)
+  split 0.49 (altın kız ile 0.09) · altın vale takası 0.08 · yeşil kayıp 0.17 · mavi kayıp 0.07 · mor engel 0.11
+  Açgözlülük: kazanılan 0.54 / kaybedilen 0.34 el   Kibir: blackjack 0.03 / kullanım 0.51 per game
+  hileler per game: artist 2.21, peek 3.48
+
+Game shape
+  avg gap between 1st and last: 1509 chips
+  players ending at 0 chips: 0.677 per game   free-bet rounds/game: 4.20
+  chip conservation errors: 0
