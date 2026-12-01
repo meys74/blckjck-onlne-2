@@ -2211,7 +2211,8 @@ function onGuestMsg(c, m) {
   if (!m) return;
   if (m.a === 'hello') {
     if (net.phase !== 'lobby') { send(c, { t: 'busy' }); setTimeout(() => c.close(), 300); return; }
-    const i = net.seats.findIndex((s) => s.kind === 'open');
+    let i = net.seats.findIndex((s) => s.kind === 'open');
+    if (i < 0) i = net.seats.findIndex((s, k) => k > 0 && s.kind === 'bot'); // a joining friend takes a bot's seat
     if (i < 0) { send(c, { t: 'full' }); setTimeout(() => c.close(), 300); return; }
     net.seats[i] = { kind: 'remote', name: String(m.name || 'Oyuncu').slice(0, 14), conn: c, type: 'steady' };
     lobbyBroadcast(); renderHostLobby(); return;
