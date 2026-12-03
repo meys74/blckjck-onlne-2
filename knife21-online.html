@@ -2194,6 +2194,14 @@ function hostLobby(name) {
     net.role = 'host'; net.code = genCode(); net.phase = 'lobby';
     net.seats = DEF.map((d, i) => (i === 0 ? { kind: 'host', name, type: 'steady' } : { kind: 'bot', name: d.name, type: d.type }));
     const peer = new Peer('knife21-' + net.code); net.peer = peer;
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (_) {} });
+    const keepAwake = () => { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (_) {} };
+    keepAwake();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      keepAwake();
+      if (net.peer && net.peer.disconnected) { try { net.peer.reconnect(); } catch (_) {} }
+    });
     peer.on('open', () => { try { history.replaceState(null, '', '#' + net.code); } catch (_) {} renderHostLobby(); });
     peer.on('error', (e) => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (_) {} hostLobby(name); } else netMsg('Sunucuya bağlanılamadı. İnternetini kontrol edip tekrar dene.'); });
     peer.on('connection', (c) => {
@@ -2247,7 +2255,7 @@ function renderHostLobby() {
   }).join('');
   showModal(`<div class="sheet" role="dialog" aria-label="Online masa"><h2>Online masa</h2>
     <div class="code">${esc(net.code)}</div>
-    <p>Arkadaşların bu kodu ya da linki kullanarak katılır. Boş kalan koltuklar bot olur. Bot koltuğunda “Değiştir”: dengeli, cesur, kinci, açık koltuk.</p>
+    <p>Arkadaşların bu kodu ya da linki kullanarak katılır. <b>Bu sayfayı açık ve ekranı uyanık tut</b>: başka uygulamaya geçersen bağlantı kopabilir. Boş kalan koltuklar bot olur. Bot koltuğunda “Değiştir”: dengeli, cesur, kinci, açık koltuk.</p>
     ${rows}
     <div class="actions"><button class="choice primary" id="startOn" type="button"><span class="l">Oyunu başlat</span></button><button class="linkbtn" id="copyL" type="button">Linki kopyala</button><button class="linkbtn" id="rulesL" type="button">Kurallar</button></div></div>`);
   $('startOn').addEventListener('click', hostStart);
@@ -2274,18 +2282,31 @@ function hostStart() {
 // ----- guest -----
 function joinTable(code, name) {
   ensurePeer(() => {
-    net.role = 'guest'; net.code = code;
-    showModal('<div class="sheet"><h2>Bağlanılıyor…</h2><p>Masa kodu: ' + esc(code) + '</p></div>');
+    net.role = 'guest'; net.code = code; net.over = false;
+    let attempt = 0, done = false;
+    const status = (t) => showModal('<div class="sheet"><h2>Bağlanılıyor…</h2><p>Masa kodu: ' + esc(code) + '</p><p class="lsub">' + esc(t) + '</p></div>');
+    const fail = (t) => { if (done) return; done = true; netMsg(t); };
+    const TIPS = 'Masaya ulaşılamadı. Masayı kuran kişi o sayfayı açık ve ekranı uyanık tutmalı: başka uygulamaya geçerse (örneğin linki göndermek için) bağlantı kopar. Olmazsa kodu kontrol et; ikiniz de aynı Wi-Fi’daysanız mobil veriyle de deneyin.';
+    status('Eşleşme sunucusuna bağlanılıyor');
     const peer = new Peer(); net.peer = peer;
-    const to = setTimeout(() => { if (!net.conn || !net.conn.open) netMsg('Bağlanılamadı. Kod doğru mu? Masayı kuran sayfayı açık tutuyor mu?'); }, 15000);
-    peer.on('open', () => {
+    const pto = setTimeout(() => { if (!peer.open) fail('Eşleşme sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.'); }, 12000);
+    const tryConnect = () => {
+      if (done) return;
+      attempt += 1; status('Masaya ulaşılıyor (deneme ' + attempt + '/3)');
       const c = peer.connect('knife21-' + code, { reliable: true, serialization: 'json' }); net.conn = c;
+      const to = setTimeout(() => { if (c.open || done) return; c.__retry = true; try { c.close(); } catch (_) {} if (attempt < 3) tryConnect(); else fail(TIPS); }, 12000);
       c.on('open', () => { clearTimeout(to); c.send({ a: 'hello', name }); });
       c.on('data', onNet);
-      c.on('close', () => { if (!net.over) netMsg('Bağlantı koptu. Masayı kuran sayfayı kapatmış olabilir.'); });
+      c.on('close', () => { if (!c.__retry && !net.over && !done) netMsg('Bağlantı koptu. Masayı kuran sayfayı kapatmış ya da uykuya almış olabilir.'); });
       c.on('error', () => {});
+    };
+    peer.on('open', () => { clearTimeout(pto); tryConnect(); });
+    peer.on('error', (e) => {
+      clearTimeout(pto);
+      if (e.type === 'peer-unavailable') fail('Masa bulunamadı. Kodu kontrol et; masayı kuran sayfayı açık tutmalı (başka uygulamaya geçerse masa kapanır).');
+      else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) fail('Eşleşme sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.');
+      else if (!net.conn || !net.conn.open) fail('Bağlantı hatası (' + e.type + '). Tekrar dene.');
     });
-    peer.on('error', (e) => { clearTimeout(to); netMsg(e.type === 'peer-unavailable' ? 'Masa bulunamadı. Kodu kontrol et, masayı kuran sayfayı açık tutmalı.' : 'Bağlantı hatası. Tekrar dene.'); });
   });
 }
 function renderGuestLobby() {
