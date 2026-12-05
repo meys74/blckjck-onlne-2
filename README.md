@@ -1,2 +1,2 @@
 
-https://meys74.github.io/blckjck-onlne-2/knife21-online.html
+https://meys74.github.io/Knife-21/knife21-online.html
